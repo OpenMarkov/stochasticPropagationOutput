@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<properties>
+
+    <SheetNames>
+        <Samples value="Muestras"/>
+        <GeneralStats value="Datos generales"/>
+    </SheetNames>
+
+    <ColumnTitles>
+        <SampleN value="Número de muestra"/>
+        <Weight value="Peso"/>
+        <Variable value="Variable"/>
+        <States value="Estados"/>
+    </ColumnTitles>
+
+    <RowTitles>
+        <Algorithm value="Algoritmo"/>
+        <Runtime value="Tiempo de ejecución (ms)"/>
+        <RuntimePerSample value="Tiempo de ejecución por muestra (ms)"/>
+        <TotalSamples value="Total de muestras"/>
+        <ValidSamples value="Muestras no nulas"/>
+        <AccumulatedWeight value="Peso acumulado"/>
+
+        <Ocurrences value="Ocurrencias"/>
+        <ApproximatedProbability value="Probabilidad acumulada"/>
+        <ExactProbability value="Probabilidad exacta"/>
+    </RowTitles>
+
+    <NonSampled value="No muestreado"/>
+    <NoDatabase value ="No hay ninguna base de datos"/>
+    <Conclusion value="Se ha guardado una hoja de cálculo con los datos del muestreo en"/>
+    <SamplesMore value="muestras más"/>
+
+</properties>
