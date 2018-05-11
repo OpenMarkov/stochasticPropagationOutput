@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <properties>
 
+    <StochasticPropagationOutput>
+        <Label value="Export stochastic propagation algorithm"/>
+        <Error value="Error while exporting"/>
+    </StochasticPropagationOutput>
+
     <SheetNames>
         <Samples value="Samples"/>
         <GeneralStats value="General stats"/>
