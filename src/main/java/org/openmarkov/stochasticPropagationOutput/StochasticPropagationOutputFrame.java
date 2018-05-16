@@ -15,7 +15,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.model.network.*;
@@ -24,7 +23,6 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.inference.likelihoodWeighting.*;
-// TODO Change likelihood weighting module name
 
 import javax.swing.*;
 import java.awt.*;
@@ -75,6 +73,7 @@ import java.util.List;
 		content.setLayout(new GridLayout(3,1,3,3));
 
 		// Buttons
+        // TODO Set names through annotation
 		JButton likelihoodWeighting = new JButton("Likelihood Weighting");
 		likelihoodWeighting.addActionListener(this);
 		content.add(likelihoodWeighting);
@@ -100,23 +99,18 @@ import java.util.List;
 				try {
 					StochasticPropagation algorithm = new LikelihoodWeighting(probNet);
 					algorithm.setSampleSize(1000000);
-					if (xslxOutputOn) {
-						algorithm.setStoreSamples(true);
-					}
+                    if (xslxOutputOn) {
+                        algorithm.setStoringSamples(true);
+                    }
+                    // Propagate using the algorithm
 					HashMap<Variable,TablePotential> results;
 					try {
-						results = algorithm.getPosteriorValues();
-						// Todo remove
-						System.out.println("Muestras: " + algorithm.getSampleSize());
+                        results = algorithm.getPosteriorValues();
 					} catch (IncompatibleEvidenceException e) {
 						JOptionPane.showMessageDialog(this,
 								"The evidence is not compatible with the net.");
 						// This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
 						// need evidence to be fused.
-						return;
-					} catch (UnexpectedInferenceException e) {
-						JOptionPane.showMessageDialog(this,
-								"Phantom exception. There are no routines throwing it.");
 						return;
 					}
 					// Set posterior values in gui
@@ -125,9 +119,13 @@ import java.util.List;
 						Variable variable = node.getVariable();
 						node.setPotential(results.get(variable));
 					}
+					// Write to xlsx if it was selected
+                    if (xslxOutputOn) {
+                        writeToXlsx(algorithm);
+                    }
+
 					this.dispose();
 
-					// new WriteToXlsx(algorithm); // This method is void but prints an xlsx file
 				} catch (NotEvaluableNetworkException e) {
 					JOptionPane.showMessageDialog(this,
 							"Invalid net. Likelihood weighting only works for bayesian nets.");
@@ -144,7 +142,7 @@ import java.util.List;
 		}
 	}
 
-    public void WriteToXlsx(StochasticPropagation algorithm) throws InvalidStateException {
+    public void writeToXlsx(StochasticPropagation algorithm) {
 
         // COLORS
         final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
@@ -175,24 +173,26 @@ import java.util.List;
          // TODO Generalize save route - JFileChooser
 
         // GETTING DATA FROM THE ALGORITHM
+        // Posterior values
+        HashMap<Variable, TablePotential> results = algorithm.getLastPosteriorValues();
+
         // Samples
         double[][] sampleStorage;
         try {
-            sampleStorage = algorithm.getSampleStorage();
+            sampleStorage = algorithm.getSamples();
             if (sampleStorage.length == 0) {
                 throw new NullPointerException();
             }
         } catch(NullPointerException e) {
-            System.out.println("There is no database"); // ¿Como expulsar esta información?
+            System.out.println("There is no database"); // TODO ¿Como expulsar esta información?
             return;
         }
 
-        // Potentials
-        HashMap<Variable,TablePotential> potentialsStorage = algorithm.getPotentialsStorage();
 
         // Variables
         java.util.List<Variable> sampledVariables = algorithm.getVariablesToSample(); // Extract the sampled variables
-        // Their number of states (with the maximum I can get the columns of the second sheet in Excel)
+
+        // Their number of states (the maximum defines the number of columns of the second sheet in Excel)
         ArrayList<Integer> nStates = new ArrayList<>(); // and its possible states
         int maxNStates = 0;
         for (Variable variable : sampledVariables) {
@@ -353,7 +353,8 @@ import java.util.List;
 
         generalStats.createRow(0).createCell(0).setCellValue("Algorithm");
         generalStats.getRow(0).getCell(0).setCellStyle(topTable);
-        generalStats.getRow(0).createCell(1).setCellValue(algorithm.name);
+        // TODO Get the name from the annotation
+        generalStats.getRow(0).createCell(1).setCellValue("NoNameYet");
         generalStats.getRow(0).getCell(1).setCellStyle(subTopTable);
 
         generalStats.createRow(1).createCell(0).setCellValue("Computing time (ms)");
@@ -519,7 +520,7 @@ import java.util.List;
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
                 approxProbsRow.createCell(colNum)
-                        .setCellValue(potentialsStorage.get(variableToWrite).getValues()[colNum - 1]);
+                        .setCellValue(results.get(variableToWrite).getValues()[colNum - 1]);
                 approxProbsRow.getCell(colNum).setCellStyle(smartDecimals);
             }
 
@@ -533,7 +534,7 @@ import java.util.List;
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
                 exactProbsRow.createCell(colNum)
-                        .setCellValue(potentialsStorage.get(variableToWrite).getValues()[colNum - 1]);
+                        .setCellValue(results.get(variableToWrite).getValues()[colNum - 1]);
                 exactProbsRow.getCell(colNum).setCellStyle(smartDecimals);
             }
 
@@ -577,10 +578,8 @@ import java.util.List;
      * @param stateIndex the index of the sampled state you are accumulating.
      * @return how many samples include the state of index {@paramref stateIndex} inside
      * of {@paramref storage}.
-     * @throws InvalidStateException
      */
-    private int getStateOccurrences(double[][] storage, int variablePosition, double stateIndex)
-            throws InvalidStateException {
+    private int getStateOccurrences(double[][] storage, int variablePosition, double stateIndex){
 
         int sum = 0;
         for (int sampleNum = 0; sampleNum < storage.length; sampleNum++) {
