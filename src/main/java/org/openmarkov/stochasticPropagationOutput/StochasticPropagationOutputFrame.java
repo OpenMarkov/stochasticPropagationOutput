@@ -157,14 +157,13 @@ import java.util.List;
         /**
          * Name for the spreadsheet created.
          */
-        final String FILE_NAME;
+        String FILE_NAME;
 
-        final JFileChooser fileChooser = new JFileChooser();
+        JFileChooser fileChooser = new JFileChooser();
         int optionChosen = fileChooser.showSaveDialog(this);
         File fileChosen;
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
-            fileChosen = fileChooser.getSelectedFile();
-            FILE_NAME = fileChosen.getName();
+            FILE_NAME = fileChooser.getSelectedFile().getAbsolutePath() + ".xlsx";
         } else {
             JOptionPane.showMessageDialog(this,
                     "I won't save anything then.");
