@@ -16,7 +16,6 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.model.network.*;
 
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -374,7 +373,7 @@ import java.util.List;
 
         generalStats.createRow(4).createCell(0).setCellValue("Non-null samples");
         generalStats.getRow(4).getCell(0).setCellStyle(topTable);
-        generalStats.getRow(4).createCell(1).setCellValue(algorithm.getPositiveSampleCount());
+        generalStats.getRow(4).createCell(1).setCellValue(algorithm.getNumPositiveSamples());
 
         generalStats.createRow(5).createCell(0).setCellValue("Accumulated weight");
         generalStats.getRow(5).getCell(0).setCellStyle(topTable);
