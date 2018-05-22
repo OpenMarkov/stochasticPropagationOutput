@@ -212,7 +212,7 @@ import java.util.List;
         }
 
         // Variables
-        java.util.List<Variable> sampledVariables = algorithm.getSortedVariablesToSample(); // Extract the sampled variables
+        java.util.List<Variable> sampledVariables = algorithm.getVariablesToSample(); // Extract the sampled variables
 
         // Their number of states (the maximum defines the number of columns of the second sheet in Excel)
         ArrayList<Integer> nStates = new ArrayList<>(); // and its possible states
