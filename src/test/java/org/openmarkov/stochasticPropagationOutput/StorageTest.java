@@ -145,7 +145,7 @@ public class StorageTest {
 
 
         // Printing
-        System.out.println(algorithm.getVariablesToSample());
+        System.out.println(algorithm.getSortedVariablesToSample());
         matrixPrettyPrint(algorithm.getSamples());
         JFrame testFrame = new JFrame();
         StochasticPropagationOutputFrame testDialog = new StochasticPropagationOutputFrame(testFrame);

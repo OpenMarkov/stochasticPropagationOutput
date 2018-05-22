@@ -42,9 +42,9 @@ import java.util.List;
 		extends JDialog implements ActionListener {
 
 
-
-	private boolean xslxOutputOn = false;
 	private ProbNet probNet;
+	private JTextField sampleSizeText;
+	private ButtonGroup algorithms;
 	/**
 	 * Constructor. initialises the instance.
 	 *
@@ -69,76 +69,100 @@ import java.util.List;
 		this.setVisible(true);
 
 		// Create the content of the dialog
-		content.setLayout(new GridLayout(3,1,3,3));
+		content.setLayout(new GridLayout(4,1,10,3));
 
-		// Buttons
-        // TODO Set names through annotation
-		JButton likelihoodWeighting = new JButton("Likelihood Weighting");
-		likelihoodWeighting.addActionListener(this);
-		content.add(likelihoodWeighting);
+		// Menu
 
-		JButton logicSampling = new JButton("Logic Sampling");
-		logicSampling.addActionListener(this);
-		content.add(logicSampling);
+        // Algorithm buttons
+        algorithms = new ButtonGroup();
 
-		JCheckBox xslxOutput = new JCheckBox("Print results to a .xslx file");
-		xslxOutput.addActionListener(this);
-		content.add(xslxOutput);
+        JRadioButton likelihoodWeighting = new JRadioButton("Likelihood Weighting");
+        likelihoodWeighting.setSelected(true);
+        algorithms.add(likelihoodWeighting);
+        content.add(likelihoodWeighting);
 
+        JRadioButton logicSampling = new JRadioButton("Logic Sampling");
+        algorithms.add(logicSampling);
+        content.add(logicSampling);
+
+
+        // Sample text field
+        JPanel sampleSize = new JPanel();
+        JLabel NumberOfSamples = new JLabel("Nº of samples");
+        sampleSize.add(NumberOfSamples);
+        sampleSizeText = new JTextField("10000");
+        sampleSize.add(sampleSizeText);
+        content.add(sampleSize);
+
+
+        // Save to xlsx button
+        JButton xslxOutput = new JButton("Print results to a .xslx file");
+        xslxOutput.addActionListener(this); // Only listener
+        content.add(xslxOutput);
 
 		this.pack();  // Sizes window to preferred size of contents.
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent actionEvent) {
-		String origin = actionEvent.getActionCommand();
-		switch (origin) {
-			// TODO Localize things below
-			case "Likelihood Weighting":
-				try {
-					StochasticPropagation algorithm = new LikelihoodWeighting(probNet);
-					algorithm.setSampleSize(1000000);
-                    if (xslxOutputOn) {
-                        algorithm.setStoringSamples(true);
-                    }
-                    // Propagate using the algorithm
-					HashMap<Variable,TablePotential> results;
-					try {
-                        results = algorithm.getPosteriorValues();
-					} catch (IncompatibleEvidenceException e) {
-						JOptionPane.showMessageDialog(this,
-								"The evidence is not compatible with the net.");
-						// This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
-						// need evidence to be fused.
-						return;
-					}
-					// Set posterior values in gui
-					ArrayList<Node> nodes = (ArrayList<Node>) probNet.getNodes();
-					for (Node node : nodes) {
-						Variable variable = node.getVariable();
-						node.setPotential(results.get(variable));
-					}
-					// Write to xlsx if it was selected
-                    if (xslxOutputOn) {
-                        writeToXlsx(algorithm);
-                    }
 
-					this.dispose();
+        // TODO Localize things below
+        JRadioButton algorithmButton = (JRadioButton) algorithms.getSelection();
+        StochasticPropagation algorithm;
 
-				} catch (NotEvaluableNetworkException e) {
-					JOptionPane.showMessageDialog(this,
-							"Invalid net. Likelihood weighting only works for bayesian nets.");
-					return;
-				}
+        // Create the selected algorithm object
+        try {
+            switch (algorithmButton.getActionCommand()) {
 
-				break;
-				// close window
-			case "Logic Sampling":
-				// Copy the above case
-				// close window
-			default:
-				xslxOutputOn = !xslxOutputOn;
-		}
+                case "Likelihood Weighting":
+                    algorithm = new LikelihoodWeighting(probNet);
+                    break;
+
+                case "Logic Sampling":
+                default:
+                    algorithm = new LogicSampling(probNet);
+            }
+        } catch (NotEvaluableNetworkException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Invalid net. Likelihood weighting only works for bayesian nets.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+		// Set the samples from the GUI text field into the algorithm
+        try {
+            int sampleSize = Integer.parseInt(sampleSizeText.getText());
+            if (sampleSize < 0) {
+                throw new NumberFormatException();
+            }
+            algorithm.setSampleSize(sampleSize);
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Wrong number of samples introduced.");
+            // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
+            // need evidence to be fused.
+            return;
+        }
+
+        // Set the algorithm to store the samples
+        algorithm.setStoringSamples(true);
+
+		// Propagate
+        try {
+            algorithm.getPosteriorValues();
+        } catch (IncompatibleEvidenceException e) {
+            JOptionPane.showMessageDialog(this,
+                    "The evidence is not compatible with the net.");
+            // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
+            // need evidence to be fused.
+            return;
+        }
+
+        // Write to xlsx
+            writeToXlsx(algorithm);
+
+        // close window
+        this.dispose();
 	}
 
     public void writeToXlsx(StochasticPropagation algorithm) {
@@ -182,13 +206,13 @@ import java.util.List;
                 throw new NullPointerException();
             }
         } catch(NullPointerException e) {
-            System.out.println("There is no database"); // TODO ¿Como expulsar esta información?
+            JOptionPane.showMessageDialog(this,
+                    "There is no database of samples.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-
         // Variables
-        java.util.List<Variable> sampledVariables = algorithm.getVariablesToSample(); // Extract the sampled variables
+        java.util.List<Variable> sampledVariables = algorithm.getSortedVariablesToSample(); // Extract the sampled variables
 
         // Their number of states (the maximum defines the number of columns of the second sheet in Excel)
         ArrayList<Integer> nStates = new ArrayList<>(); // and its possible states
