@@ -21,9 +21,11 @@ import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
+import org.openmarkov.gui.localize.StringDatabase;
 import org.openmarkov.inference.likelihoodWeighting.*;
 
 import javax.swing.*;
+import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -43,62 +45,76 @@ import java.util.List;
 
 
 	private ProbNet probNet;
+	private String algorithmName;
 	private JTextField sampleSizeText;
 	private ButtonGroup algorithms;
+    /**
+     * Localized stringDatabase
+     */
+    private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
+
 	/**
 	 * Constructor. initialises the instance.
 	 *
 	 * @param owner window that owns the dialog.
 	 */
 	public StochasticPropagationOutputFrame(JFrame owner) {
-		super(owner,"Stochastic propagation algorithm output");
+        super(owner);
+        this.setTitle(stringDatabase.getString("StochasticPropagationOutput.Window"));
 		try {
 			probNet = MainPanel.getUniqueInstance().getMainPanelListenerAssistant().getCurrentNetworkPanel()
 					.getProbNet();
+			if (probNet.getNumNodes() == 0) {
+                JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),"Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 		} catch (NullPointerException e) {
-			//TODO Localize
-			JOptionPane.showMessageDialog(this,"You must open a net to export data from it.");
+			JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.NoNet"),"Error", JOptionPane.ERROR_MESSAGE);
 			return;
 		}
 //		EvidenceCase preResolutionEvidence = MainPanel.getUniqueInstance().
 //				getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getPreResolutionEvidence();
 		JPanel content = new JPanel();
+        Border padding = BorderFactory.createEmptyBorder(10, 10, 10, 10);
+        content.setBorder(padding);
 		this.setContentPane(content);
 		this.setLocation(300,300);
 		this.setDefaultCloseOperation( JFrame.HIDE_ON_CLOSE );
 		this.setVisible(true);
 
 		// Create the content of the dialog
-		content.setLayout(new GridLayout(4,1,10,3));
+		content.setLayout(new GridLayout(4,1,3,3));
 
 		// Menu
 
         // Algorithm buttons
         algorithms = new ButtonGroup();
 
-        JRadioButton likelihoodWeighting = new JRadioButton("Likelihood Weighting");
+        JRadioButton likelihoodWeighting = new JRadioButton(stringDatabase.getString("Algorithms.LikelihoodWeighting"));
         likelihoodWeighting.setSelected(true);
+        likelihoodWeighting.setActionCommand(stringDatabase.getString("Algorithms.LikelihoodWeighting"));
         algorithms.add(likelihoodWeighting);
         content.add(likelihoodWeighting);
 
-        JRadioButton logicSampling = new JRadioButton("Logic Sampling");
+        JRadioButton logicSampling = new JRadioButton(stringDatabase.getString("Algorithms.LogicSampling"));
+        logicSampling.setActionCommand(stringDatabase.getString("Algorithms.LogicSampling"));
         algorithms.add(logicSampling);
         content.add(logicSampling);
 
 
         // Sample text field
         JPanel sampleSize = new JPanel();
-        JLabel NumberOfSamples = new JLabel("Nº of samples");
+        JLabel NumberOfSamples = new JLabel(stringDatabase.getString("Dialog.NSamples"));
         sampleSize.add(NumberOfSamples);
-        sampleSizeText = new JTextField("10000");
+        sampleSizeText = new JTextField(stringDatabase.getString("Dialog.DefaultSamples"));
         sampleSize.add(sampleSizeText);
         content.add(sampleSize);
 
 
         // Save to xlsx button
-        JButton xslxOutput = new JButton("Print results to a .xslx file");
-        xslxOutput.addActionListener(this); // Only listener
-        content.add(xslxOutput);
+        JButton xlsxOutput = new JButton(stringDatabase.getString("Dialog.PrintXlsx"));
+        xlsxOutput.addActionListener(this); // Only listener
+        content.add(xlsxOutput);
 
 		this.pack();  // Sizes window to preferred size of contents.
 	}
@@ -106,25 +122,24 @@ import java.util.List;
 	@Override
 	public void actionPerformed(ActionEvent actionEvent) {
 
-        // TODO Localize things below
-        JRadioButton algorithmButton = (JRadioButton) algorithms.getSelection();
+        ButtonModel algorithmButton = algorithms.getSelection();
         StochasticPropagation algorithm;
+        algorithmName = algorithmButton.getActionCommand();
 
         // Create the selected algorithm object
         try {
-            switch (algorithmButton.getActionCommand()) {
-
-                case "Likelihood Weighting":
-                    algorithm = new LikelihoodWeighting(probNet);
-                    break;
-
-                case "Logic Sampling":
-                default:
-                    algorithm = new LogicSampling(probNet);
+            if (algorithmName.equals(stringDatabase.getString("Algorithms.LikelihoodWeighting"))) {
+                algorithm = new LikelihoodWeighting(probNet);
+            } else if (algorithmName.equals(stringDatabase.getString("Algorithms.LogicSampling"))) {
+                algorithm = new LogicSampling(probNet);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        stringDatabase.getString("Errors.NoAlgorithm"),"Error", JOptionPane.ERROR_MESSAGE);
+                return;
             }
         } catch (NotEvaluableNetworkException e) {
             JOptionPane.showMessageDialog(this,
-                    "Invalid net. Likelihood weighting only works for bayesian nets.", "Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.InvalidNet"), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -138,7 +153,7 @@ import java.util.List;
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
-                    "Wrong number of samples introduced.");
+                    stringDatabase.getString("Errors.WrongSamples"),"Error", JOptionPane.ERROR_MESSAGE);
             // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
             // need evidence to be fused.
             return;
@@ -152,7 +167,7 @@ import java.util.List;
             algorithm.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             JOptionPane.showMessageDialog(this,
-                    "The evidence is not compatible with the net.");
+                    stringDatabase.getString("Errors.InvalidEvidence"),"Error", JOptionPane.ERROR_MESSAGE);
             // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
             // need evidence to be fused.
             return;
@@ -161,9 +176,35 @@ import java.util.List;
         // Write to xlsx
             writeToXlsx(algorithm);
 
-        // close window
-        this.dispose();
+
 	}
+
+	private void closeDialog() {
+	    this.dispose();
+    }
+
+    // Given a file name. Deletes the format
+    public static String formatCleaner(String name) {
+
+	    if (name.contains(".")) {
+
+            int lastPointPosition = 0;
+            String restOfName = name;
+
+            do {
+                lastPointPosition = restOfName.indexOf(".");
+                restOfName = restOfName.substring(lastPointPosition + 1, restOfName.length());
+            } while (restOfName.contains("."));
+
+            if (restOfName.length() <= 4 && restOfName.length() > 0) {
+                return name.substring(0, name.length() - (restOfName.length() + 1)); // One for the point
+            } else {
+                return name;
+            }
+	    } else {
+	        return name;
+        }
+    }
 
     public void writeToXlsx(StochasticPropagation algorithm) {
 
@@ -183,16 +224,18 @@ import java.util.List;
         String FILE_NAME;
 
         JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " " + algorithmName + ".xlsx"));
         int optionChosen = fileChooser.showSaveDialog(this);
-        File fileChosen;
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
-            FILE_NAME = fileChooser.getSelectedFile().getAbsolutePath() + ".xlsx";
+            FILE_NAME = fileChooser.getSelectedFile().getAbsolutePath();
+            if (!FILE_NAME.endsWith(".xlsx")) {
+                FILE_NAME += ".xlsx";
+            }
+            closeDialog();
         } else {
-            JOptionPane.showMessageDialog(this,
-                    "I won't save anything then.");
             return;
         }
-         // TODO Generalize save route - JFileChooser
+
 
         // GETTING DATA FROM THE ALGORITHM
         // Posterior values
@@ -207,7 +250,7 @@ import java.util.List;
             }
         } catch(NullPointerException e) {
             JOptionPane.showMessageDialog(this,
-                    "There is no database of samples.", "Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.NoDatabase"), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -227,7 +270,6 @@ import java.util.List;
         EvidenceCase evidenceCase = algorithm.getPostResolutionEvidence();
         List<Variable> evidenceVariables = evidenceCase.getVariables();
 
-        // TODO Use localization string for samples
 
         // CREATING THE WORKBOOK
 
@@ -306,16 +348,16 @@ import java.util.List;
 
 
         // SHEET OF SAMPLES
-        // TODO Localize every string below
-        XSSFSheet samples = workbook.createSheet("Samples");
+        XSSFSheet samples = workbook.createSheet(stringDatabase.getString("SheetNames.Samples"));
 
         // TITLE ROW
         Row titlesRow = samples.createRow(0);
-        titlesRow.createCell(0).setCellValue("Sample Number");
+        titlesRow.createCell(0).setCellValue(stringDatabase.getString("ColumnTitles.SampleN"));
         for (int colNum = 1; colNum < sampledVariables.size() + 1; colNum++) { // Names of variables
             titlesRow.createCell(colNum).setCellValue(sampledVariables.get(colNum - 1).toString());
         }
-        titlesRow.createCell(sampledVariables.size() + 1).setCellValue("Weight");
+        titlesRow.createCell(sampledVariables.size() + 1).setCellValue(stringDatabase.
+                getString("ColumnTitles.Weight"));
 
         // Apply header style
         for (int colNum = 0; colNum < sampledVariables.size() + 2; colNum++) {
@@ -358,7 +400,8 @@ import java.util.List;
         }
         if (rowNum == 1001) {
             Row sampleRow = samples.createRow(rowNum);
-            sampleRow.createCell(0).setCellValue((sampleStorage.length - 1000) + " samples more");
+            sampleRow.createCell(0).setCellValue((sampleStorage.length - 1000) + " " +
+                    stringDatabase.getString("SamplesMore"));
         }
 
         // Auto-size columns of first sheet
@@ -369,37 +412,42 @@ import java.util.List;
 
         // SHEET OF GENERAL STATS
 
-        XSSFSheet generalStats = workbook.createSheet("General stats");
+        XSSFSheet generalStats = workbook.createSheet(stringDatabase.getString("SheetNames.GeneralStats"));
 
         // ROWS OF ALGORITHM DATA
 
-        generalStats.createRow(0).createCell(0).setCellValue("Algorithm");
+        generalStats.createRow(0).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.Algorithm"));
         generalStats.getRow(0).getCell(0).setCellStyle(topTable);
-        // TODO Get the name from the annotation
-        generalStats.getRow(0).createCell(1).setCellValue("NoNameYet");
+        generalStats.getRow(0).createCell(1).setCellValue(algorithmName);
         generalStats.getRow(0).getCell(1).setCellStyle(subTopTable);
 
-        generalStats.createRow(1).createCell(0).setCellValue("Computing time (ms)");
+        generalStats.createRow(1).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.Runtime"));
         generalStats.getRow(1).getCell(0).setCellStyle(topTable);
         generalStats.getRow(1).createCell(1).
                 setCellValue(algorithm.getAlgorithmExecutionTime());
         generalStats.getRow(1).getCell(1).setCellStyle(smartFewDecimals);
 
-        generalStats.createRow(2).createCell(0).setCellValue("Computing time per sample (ms)");
+        generalStats.createRow(2).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.RuntimePerSample"));
         generalStats.getRow(2).getCell(0).setCellStyle(topTable);
         generalStats.getRow(2).createCell(1).
                 setCellValue(algorithm.getAlgorithmExecutionTime()/algorithm.getSampleSize());
         generalStats.getRow(2).getCell(1).setCellStyle(smartDecimals);
 
-        generalStats.createRow(3).createCell(0).setCellValue("Nº of samples");
+        generalStats.createRow(3).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.TotalSamples"));
         generalStats.getRow(3).getCell(0).setCellStyle(topTable);
         generalStats.getRow(3).createCell(1).setCellValue(algorithm.getSampleSize());
 
-        generalStats.createRow(4).createCell(0).setCellValue("Non-null samples");
+        generalStats.createRow(4).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.ValidSamples"));
         generalStats.getRow(4).getCell(0).setCellStyle(topTable);
         generalStats.getRow(4).createCell(1).setCellValue(algorithm.getNumPositiveSamples());
 
-        generalStats.createRow(5).createCell(0).setCellValue("Accumulated weight");
+        generalStats.createRow(5).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.AccumulatedWeight"));
         generalStats.getRow(5).getCell(0).setCellStyle(topTable);
         generalStats.getRow(5).createCell(1).setCellValue(algorithm.getAccumulatedWeight());
         generalStats.getRow(5).getCell(1).setCellStyle(smartFewDecimals);
@@ -410,11 +458,11 @@ import java.util.List;
 
         // ROW OF TITLES
         titlesRow = generalStats.createRow(rowNum);
-        titlesRow.createCell(0).setCellValue("Variable");
+        titlesRow.createCell(0).setCellValue(stringDatabase.getString("ColumnTitles.Variable"));
 
         // Big long cell for state names
         generalStats.addMergedRegion(new CellRangeAddress(rowNum, rowNum, 1, maxNStates));
-        titlesRow.createCell(1).setCellValue("States");
+        titlesRow.createCell(1).setCellValue(stringDatabase.getString("ColumnTitles.States"));
         // Set header style
         for (int colNum = 0; colNum < 2; colNum++) {
             titlesRow.getCell(colNum).setCellStyle(centeredTopTable);
@@ -447,19 +495,19 @@ import java.util.List;
                 // Write non-sampled for them
                 Row ocurrencesRow = generalStats.createRow(rowNum + 1);
                 Cell nSamples = ocurrencesRow.createCell(0);
-                nSamples.setCellValue("Ocurrences");
+                nSamples.setCellValue(stringDatabase.getString("RowTitles.Ocurrences"));
                 nSamples.setCellStyle(subTopTable)
                 ;
                 // Write non-sampled
                 for (int colNum = 1; colNum < evidenceVariable.getNumStates() + 1; colNum++) {
                     ocurrencesRow.createCell(colNum)
-                            .setCellValue("Non sampled");
+                            .setCellValue(stringDatabase.getString("NonSampled"));
                 }
 
                 // ROW OF APPROXIMATE PROBABILITIES
                 Row approxProbsRow = generalStats.createRow(rowNum + 2);
                 Cell approximatedProbs = approxProbsRow.createCell(0);
-                approximatedProbs.setCellValue("Approximated probability");
+                approximatedProbs.setCellValue(stringDatabase.getString("RowTitles.ApproximatedProbability"));
                 approximatedProbs.setCellStyle(subTopTable);
                 // Write the finding
                 for (int colNum = 1; colNum < evidenceVariable.getNumStates() + 1; colNum++) {
@@ -473,7 +521,7 @@ import java.util.List;
                 // ROW OF EXACT PROBABILITIES
                 Row exactProbsRow = generalStats.createRow(rowNum + 3);
                 Cell exactProbs = exactProbsRow.createCell(0);
-                exactProbs.setCellValue("Exact probability");
+                exactProbs.setCellValue(stringDatabase.getString("RowTitles.ExactProbability"));
                 exactProbs.setCellStyle(subTopTable);
                 // Write the finding
                 for (int colNum = 1; colNum < evidenceVariable.getNumStates() + 1; colNum++) {
@@ -525,7 +573,7 @@ import java.util.List;
             Row occurrencesRows = generalStats.createRow(rowNum + 1);
             // Write the title of the row: nº of samples
             Cell nSamples = occurrencesRows.createCell(0);
-            nSamples.setCellValue("Occurrences");
+            nSamples.setCellValue(stringDatabase.getString("RowTitles.Ocurrences"));
             nSamples.setCellStyle(subTopTable);
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
@@ -537,7 +585,7 @@ import java.util.List;
             Row approxProbsRow = generalStats.createRow(rowNum + 2);
             // Write the title of the row: Approximated probability
             Cell approximatedProbs = approxProbsRow.createCell(0);
-            approximatedProbs.setCellValue("Approximated probability");
+            approximatedProbs.setCellValue(stringDatabase.getString("RowTitles.ApproximatedProbability"));
             approximatedProbs.setCellStyle(subTopTable);
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
@@ -551,7 +599,7 @@ import java.util.List;
             Row exactProbsRow = generalStats.createRow(rowNum + 3);
             // Write the title of the row: Approximated probability
             Cell exactProbs = exactProbsRow.createCell(0);
-            exactProbs.setCellValue("Exact probability");
+            exactProbs.setCellValue(stringDatabase.getString("RowTitles.ExactProbability"));
             exactProbs.setCellStyle(subTopTable);
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
@@ -587,8 +635,7 @@ import java.util.List;
         } catch (IOException e) {
             e.printStackTrace();
         }
-        // TODO Localize
-        System.out.println("An Excel file with measured samples has been saved at " + FILE_NAME);
+        System.out.println(stringDatabase.getString("Conclusion") + FILE_NAME);
     }
 
     /**

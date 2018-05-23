@@ -2,9 +2,22 @@
 <properties>
 
     <StochasticPropagationOutput>
-        <Label value="Export stochastic propagation algorithm"/>
-        <Error value="Error while exporting"/>
+        <Label value="Export stochastic propagation data"/>
+        <Window value="Stochastic propagation output"/>
     </StochasticPropagationOutput>
+
+    <Dialog>
+        <NSamples value="Nº of samples"/>
+        <DefaultSamples value="10000"/>
+        <PrintXlsx value="Print to a .xlsx file"/>
+    </Dialog>
+
+    <!-- Changes in this block will result in errors in a switch in StochasticPropagationOutputFrame.
+Switch cases must be constant and because of that, changed manually-->
+    <Algorithms>
+        <LikelihoodWeighting value="Likelihood Weighting"/>
+        <LogicSampling value="Logic Sampling"/>
+    </Algorithms>
 
     <SheetNames>
         <Samples value="Samples"/>
@@ -31,9 +44,20 @@
         <ExactProbability value="Exact probability"/>
     </RowTitles>
 
-    <NonSampled value="Non sampled"/>
-    <NoDatabase value ="There is no database"/>
-    <Conclusion value="An spreadsheet with sampling data has been saved at"/>
     <SamplesMore value="samples more"/>
+    <NonSampled value="Non sampled"/>
+    <Conclusion value="An spreadsheet with sampling data has been saved at"/>
+
+
+    <Errors>
+        <OutputError value="Error while exporting."/>
+        <NoNet value="You must open a net to export data from it."/>
+        <ZeroNet value="Impossible to export from a net without nodes"/>
+        <InvalidNet value="Invalid net. The algorithms only work for bayesian nets."/>
+        <WrongSamples value="Invalid number of samples."/>
+        <InvalidEvidence value="The evidence is not compatible with the net."/>
+        <NoDatabase value="There is no database of samples."/>
+        <NoAlgorithm value="Impossible to reach this algorithm."/>
+    </Errors>
 
 </properties>

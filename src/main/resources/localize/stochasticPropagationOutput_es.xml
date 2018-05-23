@@ -2,9 +2,22 @@
 <properties>
 
     <StochasticPropagationOutput>
-        <Label value="Exportar algoritmo de propagación estocástica"/>
-        <Error value="Error al exportar"/>
+        <Label value="Exportar datos de propagación estocástica"/>
+        <Window value="Exportar propagación estocástica"/>
     </StochasticPropagationOutput>
+
+    <Dialog>
+        <NSamples value="Nº de muestras"/>
+        <DefaultSamples value="10000"/>
+        <PrintXlsx value="Imprimir en un archivo .xlsx"/>
+    </Dialog>
+
+    <!-- Changes in this block will result in errors in a switch in StochasticPropagationOutputFrame.
+Switch cases must be constant and because of that, changed manually-->
+    <Algorithms>
+        <LikelihoodWeighting value="Ponderación por verosimilitud"/>
+        <LogicSampling value="Muestreo lógico"/>
+    </Algorithms>
 
     <SheetNames>
         <Samples value="Muestras"/>
@@ -31,9 +44,20 @@
         <ExactProbability value="Probabilidad exacta"/>
     </RowTitles>
 
-    <NonSampled value="No muestreado"/>
-    <NoDatabase value ="No hay ninguna base de datos"/>
-    <Conclusion value="Se ha guardado una hoja de cálculo con los datos del muestreo en"/>
     <SamplesMore value="muestras más"/>
+    <NonSampled value="No muestreado"/>
+    <Conclusion value="Se ha guardado una hoja de cálculo con los datos del muestreo en"/>
+
+
+    <Errors>
+        <OutputError value="Error al exportar."/>
+        <NoNet value="Tienes que abrir una red para poder exportar."/>
+        <ZeroNet value="No se puede exportar de una red de cero nodos"/>
+        <InvalidNet value="Red no válida. Los algoritmos solo funcionan sobre redes bayesianas."/>
+        <WrongSamples value="Número de muestras inválido."/>
+        <InvalidEvidence value="La evidencia no es compatible con la red."/>
+        <NoDatabase value="No existe base de datos de muestras."/>
+        <NoAlgorithm value="Algoritmo no encontrado."/>
+    </Errors>
 
 </properties>

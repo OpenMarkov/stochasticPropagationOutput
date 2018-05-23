@@ -1,5 +1,6 @@
 package org.openmarkov.stochasticPropagationOutput;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.*;
@@ -14,6 +15,8 @@ import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
 
 import javax.swing.*;
 import java.util.*;
+
+import static org.openmarkov.stochasticPropagationOutput.StochasticPropagationOutputFrame.*;
 
 
 // TODO Make it work. It has only been moved here
@@ -40,9 +43,25 @@ public class StorageTest {
         defaultNet = ExampleNets.bigNet();
         maxError = 2E-2;
 
+
         // CHOOSE YOUR ALGORITHM:
         defaultAlgorithm = AlgorithmName.LIKELIHOOD_WEIGHTING;
         // defaultAlgorithm = AlgorithmName.LOGIC_SAMPLING;
+
+    }
+
+    @Test
+    public void testFormatCleaner() {
+        String[] names = new String[]{"myFirstNet.pgmx", "other..elv", ".", "h.a.r.d"};
+        String[] namesWithoutFormat = new String[]{"myFirstNet", "other.", ".", "h.a.r"};
+        String nameWithoutFormat;
+        for (int i = 0; i < names.length; i++) {
+            nameWithoutFormat = formatCleaner(names[i]);
+            System.out.println((nameWithoutFormat));
+            Assert.assertEquals(nameWithoutFormat, namesWithoutFormat[i]);
+        }
+
+
     }
 
     /**
@@ -60,7 +79,7 @@ public class StorageTest {
     public void testStorage() throws NodeNotFoundException, InvalidStateException, IncompatibleEvidenceException,
             NotEvaluableNetworkException, UnexpectedInferenceException {
 
-        testStorage(ExampleNets.buildBN_asia_java(),AlgorithmName.LIKELIHOOD_WEIGHTING,2);
+        testStorage(ExampleNets.buildBN_asia_java(), AlgorithmName.LIKELIHOOD_WEIGHTING,2);
 
     }
 
