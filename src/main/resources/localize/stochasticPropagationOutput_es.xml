@@ -17,6 +17,7 @@ Switch cases must be constant and because of that, changed manually-->
     <Algorithms>
         <LikelihoodWeighting value="Ponderación por verosimilitud"/>
         <LogicSampling value="Muestreo lógico"/>
+        <Hugin value="Propagación de Hugin"/>
     </Algorithms>
 
     <SheetNames>
@@ -38,6 +39,7 @@ Switch cases must be constant and because of that, changed manually-->
         <TotalSamples value="Total de muestras"/>
         <ValidSamples value="Muestras no nulas"/>
         <AccumulatedWeight value="Peso acumulado"/>
+        <ExactAlgorithmName value="Algoritmo exacto"/>
 
         <Ocurrences value="Ocurrencias"/>
         <ApproximatedProbability value="Probabilidad acumulada"/>

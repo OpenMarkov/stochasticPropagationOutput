@@ -8,10 +8,7 @@
 package org.openmarkov.stochasticPropagationOutput;
 
 
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.FillPatternType;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
@@ -22,11 +19,14 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.localize.StringDatabase;
+import org.openmarkov.inference.huginPropagation.ClusterPropagation;
+import org.openmarkov.inference.huginPropagation.HuginPropagation;
 import org.openmarkov.inference.likelihoodWeighting.*;
 
 import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
+import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -45,6 +45,8 @@ import java.util.List;
 
 
 	private ProbNet probNet;
+	private EvidenceCase preResolutionEvidence;
+	private EvidenceCase postResolutionEvidence;
 	private String algorithmName;
 	private JTextField sampleSizeText;
 	private ButtonGroup algorithms;
@@ -64,6 +66,11 @@ import java.util.List;
 		try {
 			probNet = MainPanel.getUniqueInstance().getMainPanelListenerAssistant().getCurrentNetworkPanel()
 					.getProbNet();
+            preResolutionEvidence = MainPanel.getUniqueInstance().
+                    getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getPreResolutionEvidence();
+            postResolutionEvidence = MainPanel.getUniqueInstance().
+                    getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getCurrentEvidenceCase();
+
 			if (probNet.getNumNodes() == 0) {
                 JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),"Error", JOptionPane.ERROR_MESSAGE);
                 return;
@@ -124,6 +131,7 @@ import java.util.List;
 
         ButtonModel algorithmButton = algorithms.getSelection();
         StochasticPropagation algorithm;
+        ClusterPropagation exactAlgorithm;
         algorithmName = algorithmButton.getActionCommand();
 
         // Create the selected algorithm object
@@ -137,13 +145,25 @@ import java.util.List;
                         stringDatabase.getString("Errors.NoAlgorithm"),"Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+            exactAlgorithm = new HuginPropagation(probNet);
         } catch (NotEvaluableNetworkException e) {
             JOptionPane.showMessageDialog(this,
                     stringDatabase.getString("Errors.InvalidNet"), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
-		// Set the samples from the GUI text field into the algorithm
+        // Prepare the exact algorithm
+        exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
+        exactAlgorithm.compilePriorPotentials();
+
+        // Set the evidence for the algorithms
+        algorithm.setPreResolutionEvidence(preResolutionEvidence);
+        algorithm.setPostResolutionEvidence(postResolutionEvidence);
+        exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
+        // TODO make Hugin see PostResolutionEvidence
+        exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
+
+		// Set the samples from the GUI text field into the stochastic algorithm
         try {
             int sampleSize = Integer.parseInt(sampleSizeText.getText());
             if (sampleSize < 0) {
@@ -159,12 +179,14 @@ import java.util.List;
             return;
         }
 
-        // Set the algorithm to store the samples
+        // Set the stochastic algorithm to store the samples
         algorithm.setStoringSamples(true);
 
 		// Propagate
+        HashMap<Variable, TablePotential> exactPosteriorValues;
         try {
             algorithm.getPosteriorValues();
+            exactPosteriorValues = exactAlgorithm.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             JOptionPane.showMessageDialog(this,
                     stringDatabase.getString("Errors.InvalidEvidence"),"Error", JOptionPane.ERROR_MESSAGE);
@@ -174,9 +196,7 @@ import java.util.List;
         }
 
         // Write to xlsx
-            writeToXlsx(algorithm);
-
-
+            writeToXlsx(algorithm, exactPosteriorValues);
 	}
 
 	private void closeDialog() {
@@ -206,7 +226,7 @@ import java.util.List;
         }
     }
 
-    public void writeToXlsx(StochasticPropagation algorithm) {
+    public void writeToXlsx(StochasticPropagation algorithm, HashMap<Variable, TablePotential> exactPosteriorValues) {
 
         // COLORS
         final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
@@ -256,7 +276,6 @@ import java.util.List;
 
         // Variables
         java.util.List<Variable> sampledVariables = algorithm.getVariablesToSample(); // Extract the sampled variables
-
         // Their number of states (the maximum defines the number of columns of the second sheet in Excel)
         ArrayList<Integer> nStates = new ArrayList<>(); // and its possible states
         int maxNStates = 0;
@@ -452,9 +471,14 @@ import java.util.List;
         generalStats.getRow(5).createCell(1).setCellValue(algorithm.getAccumulatedWeight());
         generalStats.getRow(5).getCell(1).setCellStyle(smartFewDecimals);
 
+        generalStats.createRow(6).createCell(0).setCellValue(stringDatabase.
+                getString("RowTitles.ExactAlgorithmName"));
+        generalStats.getRow(6).getCell(0).setCellStyle(topTable);
+        generalStats.getRow(6).createCell(1).setCellValue(stringDatabase.getString("Algorithms.Hugin"));
+
         // Empty row
 
-        rowNum = 7; // Rows written until here
+        rowNum = 8; // Rows written until here
 
         // ROW OF TITLES
         titlesRow = generalStats.createRow(rowNum);
@@ -518,6 +542,7 @@ import java.util.List;
                     approxProbsRow.createCell(colNum).setCellValue(value);
                 }
 
+
                 // ROW OF EXACT PROBABILITIES
                 Row exactProbsRow = generalStats.createRow(rowNum + 3);
                 Cell exactProbs = exactProbsRow.createCell(0);
@@ -531,6 +556,7 @@ import java.util.List;
                     }
                     exactProbsRow.createCell(colNum).setCellValue(value);
                 }
+
 
                 // EMPTY ROW
                 rowNum += 5;
@@ -594,8 +620,8 @@ import java.util.List;
                 approxProbsRow.getCell(colNum).setCellStyle(smartDecimals);
             }
 
+
             // ROW OF EXACT PROBABILITIES
-            // TODO Implement Hugin
             Row exactProbsRow = generalStats.createRow(rowNum + 3);
             // Write the title of the row: Approximated probability
             Cell exactProbs = exactProbsRow.createCell(0);
@@ -604,9 +630,10 @@ import java.util.List;
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
                 exactProbsRow.createCell(colNum)
-                        .setCellValue(results.get(variableToWrite).getValues()[colNum - 1]);
+                        .setCellValue(exactPosteriorValues.get(variableToWrite).getValues()[colNum - 1]);
                 exactProbsRow.getCell(colNum).setCellStyle(smartDecimals);
             }
+
 
 
             // EMPTY ROW
