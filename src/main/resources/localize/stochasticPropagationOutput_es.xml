@@ -9,7 +9,9 @@
     <Dialog>
         <NSamples value="Nº de muestras"/>
         <DefaultSamples value="10000"/>
-        <PrintXlsx value="Imprimir en un archivo .xlsx"/>
+        <PrintXlsx value="Exportar a un archivo .xlsx"/>
+        <PrintOnly value="Incluir solo las primeras"/>
+        <DefaultFirstSamples value="1000"/>
     </Dialog>
 
     <!-- Changes in this block will result in errors in a switch in StochasticPropagationOutputFrame.
