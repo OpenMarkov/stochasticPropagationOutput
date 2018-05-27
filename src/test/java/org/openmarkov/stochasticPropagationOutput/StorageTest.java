@@ -9,6 +9,9 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.gui.localize.StringDatabase;
+import org.openmarkov.inference.huginPropagation.ClusterPropagation;
+import org.openmarkov.inference.huginPropagation.HuginPropagation;
 import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
 import org.openmarkov.inference.likelihoodWeighting.LogicSampling;
 import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
@@ -16,159 +19,129 @@ import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
 import javax.swing.*;
 import java.util.*;
 
-import static org.openmarkov.stochasticPropagationOutput.StochasticPropagationOutputFrame.*;
 
-
-// TODO Make it work. It has only been moved here
 public class StorageTest {
 
-    private ProbNet defaultNet; // A default net
     private double maxError; // Maximum error allowed when comparing to exact result
-    private int SAMPLE_SIZE = 10000; // A default sample size
 
     private StochasticPropagation algorithm; // A place to put the algorithm instance that tests need
     public enum AlgorithmName {LIKELIHOOD_WEIGHTING, LOGIC_SAMPLING}; // Possible algorithms
-    private AlgorithmName defaultAlgorithm; // The default algorithm. Change it in @Before.
+
+    private StochasticPropagationOutputFrame dialog;
+    private XlsxWriter writer;
 
 
     /**
-     * Sets a five-node net as default, a max error for stochastic deviation,
-     * and most important, the default algorithm to use. If the programmer want to check
-     * another algorithm, he or she should change it here.
+     * Sets a five-node net as default, a max error for stochastic deviation.
+     * Create a dummy dialog to anchor the xlsx writer.
      *
      * @throws Exception
      */
     @Before
     public void setUp() throws Exception {
-        defaultNet = ExampleNets.bigNet();
         maxError = 2E-2;
-
-
-        // CHOOSE YOUR ALGORITHM:
-        defaultAlgorithm = AlgorithmName.LIKELIHOOD_WEIGHTING;
-        // defaultAlgorithm = AlgorithmName.LOGIC_SAMPLING;
-
+        JFrame frame = new JFrame("Test");
+        dialog = new StochasticPropagationOutputFrame(frame);
+        dialog.probNet = ExampleNets.bigNet();
+        dialog.stringDatabase = StringDatabase.getUniqueInstance();
     }
 
-    @Test
-    public void testFormatCleaner() {
-        String[] names = new String[]{"myFirstNet.pgmx", "other..elv", ".", "h.a.r.d"};
-        String[] namesWithoutFormat = new String[]{"myFirstNet", "other.", ".", "h.a.r"};
-        String nameWithoutFormat;
-        for (int i = 0; i < names.length; i++) {
-            nameWithoutFormat = formatCleaner(names[i]);
-            System.out.println((nameWithoutFormat));
-            Assert.assertEquals(nameWithoutFormat, namesWithoutFormat[i]);
-        }
-
-
-    }
-
-    /**
-     * Head of the storage and output test.
-     * It allows to choose the net and the algorithm.
-     * Read the details in testStorage() below.
+    /*
+     * It tests the xlsx writer for stochastic propagation data in 8 cases:
      *
-     * @throws NodeNotFoundException
+     * Both likelihood weighting and logic sampling with 4 evidence cases each:
+     * - 0 findings
+     * - 1 finding
+     * - 2 findings
+     * - 3 findings
+     *
+     * Any of the 8 cases has assertions, but they will prompt a saveDialog to ask a place to save the xlsx created.
+     * Cancelling will not save the xlsx and continue with the next case.
+     * There is a glitch: the message "You must open a net to export data from it" is popping but closing it
+     * resumes the execution normally.
+     *
      * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
      * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
-     * @throws UnexpectedInferenceException
      * @throws InvalidStateException when the state from the evidence is wrong.
      */
     @Test
-    public void testStorage() throws NodeNotFoundException, InvalidStateException, IncompatibleEvidenceException,
-            NotEvaluableNetworkException, UnexpectedInferenceException {
+    public void testStorage()
+            throws 	InvalidStateException, IncompatibleEvidenceException, NotEvaluableNetworkException {
 
-        testStorage(ExampleNets.buildBN_asia_java(), AlgorithmName.LIKELIHOOD_WEIGHTING,2);
+        AlgorithmName algorithmName;
+        for (int i = 0; i < 2; i++) {
+            for (int numberOfFindings = 0; numberOfFindings < 4; numberOfFindings++) {
 
-    }
+                // Algorithm to use
+                algorithmName = AlgorithmName.values()[i];
+                dialog.algorithmName = algorithmName.name();
+                roundByBars(algorithmName.name());
 
-    /**
-     * testStorage() is the body of the program. It tests the sampling save and output as Excel functions.
-     * It will print the variables sampled.
-     * Then a matrix with the samples and a weight in the extra column
-     * Finally it will output in an Excel file those results (using writeToXlsx method in
-     * org.openmarkov.stochasticPropagationOutput.StochasticPropagationOutputFrame).
-     *
-     * @param net is the net suffering the algorithm.
-     * @param AlgorithmName is what it says.
-     * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
-     * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
-     * @throws UnexpectedInferenceException
-     * @throws InvalidStateException when the state from the evidence is wrong.
-     */
-    public void testStorage(ProbNet net, AlgorithmName AlgorithmName, int numberOfFindings)
-            throws 	InvalidStateException, IncompatibleEvidenceException, NotEvaluableNetworkException,
-            UnexpectedInferenceException {
 
-        // Test if the number of findings is implemented
-        if (numberOfFindings < 0 || numberOfFindings > 3) {
-            System.out.println("The number of findings that you want to test is not implemented." +
-                    " Try a number from 0 to 3.");
-            return;
-        }
-        // Get the variable list to add findings
-        List<Variable> variables = net.getVariables();
+                // Get the variable list to add findings
+                List<Variable> variables = dialog.probNet.getVariables();
 
-        EvidenceCase evidenceCase;
+                EvidenceCase evidence;
 
-        switch (numberOfFindings) {
+                switch (numberOfFindings) {
 
-            // No findings
-            default:
-                evidenceCase = new EvidenceCase();
-                break;
+                    // No findings
+                    default:
+                        evidence = new EvidenceCase();
+                        break;
 
-            // One finding: A = A1
-            case 1:
-                evidenceCase = new EvidenceCase();
-                evidenceCase.addFinding(new Finding(variables.get(0), 1));
-                break;
+                    // One finding: A = A1
+                    case 1:
+                        evidence = new EvidenceCase();
+                        evidence.addFinding(new Finding(variables.get(0), 1));
+                        break;
 
-            // Two findings: C = C0, D = D0
-            case 2:
-                if (net.getNumNodes() < 5) {
-                    System.out.println("This net doesn't have enough nodes for this many evidence. Try" +
-                            " \"ExampleNets.buildBN_asia_java()\"" +
-                            " or \"ExampleNets.bigNet()\" when passing the net to testStorage().");
+                    // Two findings: C = C0, D = D0
+                    case 2:
+                        evidence = new EvidenceCase();
+                        evidence.addFinding(new Finding(variables.get(2), 0));
+                        evidence.addFinding(new Finding(variables.get(3), 0));
+                        break;
+
+                    // Three findings: B = B1, C = C1, E = E0
+                    case 3:
+                        evidence = new EvidenceCase();
+                        evidence.addFinding(new Finding(variables.get(1), 1));
+                        evidence.addFinding(new Finding(variables.get(2), 1));
+                        evidence.addFinding(new Finding(variables.get(4), 0));
+                        break;
                 }
-                evidenceCase = new EvidenceCase();
-                evidenceCase.addFinding(new Finding(variables.get(2), 0));
-                evidenceCase.addFinding(new Finding(variables.get(3), 0));
-                break;
 
-            // Three findings: B = B1, C = C1, E = E0
-            case 3:
-                if (net.getNumNodes() < 5) {
-                    System.out.println("This net doesn't have enough nodes for this many evidence. Try" +
-                            " \"ExampleNets.buildBN_asia_java()\"" +
-                            " or \"ExampleNets.bigNet()\" when passing the net to testStorage().");
-                }
-                evidenceCase = new EvidenceCase();
-                evidenceCase.addFinding(new Finding(variables.get(1), 1));
-                evidenceCase.addFinding(new Finding(variables.get(2), 1));
-                evidenceCase.addFinding(new Finding(variables.get(4), 0));
-                break;
+                // Propagation
+                algorithm = returnChosenAlgorithm(dialog.probNet, algorithmName);
+                algorithm.setPostResolutionEvidence(evidence);
+
+                // Use a small sample (because it will be printed) and activate the storing
+                algorithm.setSampleSize(100);
+                algorithm.setStoringSamples(true);
+
+                HashMap<Variable, TablePotential> results = algorithm.getPosteriorValues();
+                printResults(results);
+
+
+                // Printing
+                System.out.println(algorithm.getVariablesToSample());
+                matrixPrettyPrint(algorithm.getSamples());
+
+                // Prepare exact algorithm
+                ClusterPropagation exactAlgorithm = new HuginPropagation(dialog.probNet);
+                exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
+                exactAlgorithm.compilePriorPotentials();
+                exactAlgorithm.setPreResolutionEvidence(evidence);
+                HashMap<Variable,TablePotential> exactPosteriorValues = exactAlgorithm.getPosteriorValues();
+
+                // Writing
+                writer = new XlsxWriter(dialog, algorithm, exactPosteriorValues, 1000);
+
+            }
+
+
         }
-
-        // Propagation
-        algorithm = returnChosenAlgorithm(net, AlgorithmName);
-        algorithm.setPostResolutionEvidence(evidenceCase);
-
-        // Use a small sample (because it will be printed) and activate the storing
-        algorithm.setSampleSize(100);
-        algorithm.setStoringSamples(true);
-
-        HashMap<Variable, TablePotential> results = algorithm.getPosteriorValues();
-        printResults(results);
-
-
-        // Printing
-        System.out.println(algorithm.getVariablesToSample());
-        matrixPrettyPrint(algorithm.getSamples());
-        JFrame testFrame = new JFrame();
-        StochasticPropagationOutputFrame testDialog = new StochasticPropagationOutputFrame(testFrame);
-
     }
 
     /**
@@ -181,7 +154,8 @@ public class StorageTest {
      *
      * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
      */
-    public StochasticPropagation returnChosenAlgorithm(ProbNet net, AlgorithmName name) throws NotEvaluableNetworkException {
+    public StochasticPropagation returnChosenAlgorithm (ProbNet net, AlgorithmName name) throws
+            NotEvaluableNetworkException {
         switch (name) {
             case LIKELIHOOD_WEIGHTING:
                 return new LikelihoodWeighting(net);
@@ -198,7 +172,7 @@ public class StorageTest {
      *
      * @param matrix A double[][] array.
      */
-    public static void matrixPrettyPrint(double[][] matrix) {
+    public static void matrixPrettyPrint ( double[][] matrix){
         int rows, columns; // size of the matrix in column and rows
         rows = matrix.length;
         columns = matrix[0].length;
@@ -219,7 +193,7 @@ public class StorageTest {
         System.out.println();
     } // end matrixPrettyPrint
 
-    private void printResults(HashMap<Variable,TablePotential> results) {
+    private void printResults (HashMap < Variable, TablePotential > results){
 
         // Nested class to compare variable's names and order them
         class VariableNameOrder implements Comparator<Variable> {
@@ -251,5 +225,46 @@ public class StorageTest {
         System.out.println();
     }
 
+    /**
+     * Test if the format cleaner works properly. It will erase the last point and the (4-1) characters after.
+     */
+    @Test
+    public void testFormatCleaner() {
+
+        String[] names = new String[]{"myFirstNet.pgmx", "other..elv", ".", "h.a.r.d"};
+        String[] namesWithoutFormat = new String[]{"myFirstNet", "other.", ".", "h.a.r"};
+        String nameWithoutFormat;
+        for (int i = 0; i < names.length; i++) {
+            nameWithoutFormat = writer.formatCleaner(names[i]);
+            System.out.println((names[i] + " --> " + nameWithoutFormat));
+            Assert.assertEquals(nameWithoutFormat, namesWithoutFormat[i]);
+        }
+
+
+    }
+
+    /*
+     * Prints a string like:
+     * ----------
+     * - string -
+     * ----------
+     */
+    public void roundByBars(String string) {
+
+        // Top bar
+        for (int i = 0; i < string.length() + 3; i++) {
+            System.out.print("-");
+        }
+        System.out.println("-");
+
+        // String
+        System.out.println("- " + string + " -");
+
+        // Bottom bar
+        for (int i = 0; i < string.length() + 3; i++) {
+            System.out.print("-");
+        }
+        System.out.println("-");
+    }
 
 }
