@@ -1,6 +1,5 @@
 package org.openmarkov.stochasticPropagationOutput;
 
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.*;
@@ -22,22 +21,20 @@ import java.util.*;
 
 public class StorageTest {
 
-    private double maxError; // Maximum error allowed when comparing to exact result
+    private double maxError; // Maximum error allowed when comparing to exact result, here if assertions are added.
 
     private StochasticPropagation algorithm; // A place to put the algorithm instance that tests need
-    public enum AlgorithmName {LIKELIHOOD_WEIGHTING, LOGIC_SAMPLING}; // Possible algorithms
+    public enum AlgorithmName {LIKELIHOOD_WEIGHTING, LOGIC_SAMPLING} // Possible algorithms
 
-    private StochasticPropagationOutputFrame dialog;
+    private StochasticPropagationOutputFrame dialog;  // Mock dialog to anchor the writing
 
 
-    /**
+    /*
      * Sets a five-node net as default, a max error for stochastic deviation.
      * Create a dummy dialog to anchor the xlsx writer.
-     *
-     * @throws Exception
      */
     @Before
-    public void setUp() throws Exception {
+    public void setUp() throws NodeNotFoundException {
         maxError = 2E-2;
         JFrame frame = new JFrame("Test");
         dialog = new StochasticPropagationOutputFrame(frame);
@@ -45,7 +42,7 @@ public class StorageTest {
         dialog.stringDatabase = StringDatabase.getUniqueInstance();
     }
 
-    /*
+    /**
      * It tests the xlsx writer for stochastic propagation data in 8 cases:
      *
      * Net: ExamplesNets.bigNet()
@@ -141,7 +138,7 @@ public class StorageTest {
                 HashMap<Variable,TablePotential> exactPosteriorValues = exactAlgorithm.getPosteriorValues();
 
                 // Writing
-                new XlsxWriter(dialog, algorithm, exactPosteriorValues, 85);
+                new XlsxWrite(dialog, algorithm, exactPosteriorValues, 85);
 
             }
 
@@ -150,16 +147,16 @@ public class StorageTest {
     }
 
     /**
-     * This subroutine applies an algorithm with name {@paramref name} to a {@paramref net}.
-     * It was made to allows the switching of algorithms through an enum.
+     * This subroutine applies the algorithm named {@code name} to a {@code net}.
+     * Allowing the looping of algorithms through an enum.
      *
      * @param net The net suffering the algorithm.
      * @param name The name of the algorithm.
-     * @return The algorithm instance
+     * @return The algorithm instance.
      *
      * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
      */
-    public StochasticPropagation returnChosenAlgorithm (ProbNet net, AlgorithmName name) throws
+    private StochasticPropagation returnChosenAlgorithm(ProbNet net, AlgorithmName name) throws
             NotEvaluableNetworkException {
         switch (name) {
             case LIKELIHOOD_WEIGHTING:
@@ -172,12 +169,10 @@ public class StorageTest {
         }
     }
 
-    /**
+    /*
      * Auxiliary method that prints nicely a matrix of doubles to standard output.
-     *
-     * @param matrix A double[][] array.
      */
-    public static void matrixPrettyPrint ( double[][] matrix){
+    private static void matrixPrettyPrint(double[][] matrix){
         int rows, columns; // size of the matrix in column and rows
         rows = matrix.length;
         columns = matrix[0].length;
@@ -211,7 +206,7 @@ public class StorageTest {
 
         // Ordering
         TreeMap<Variable, TablePotential> orderedLwInferenceResult =
-                new TreeMap<Variable, TablePotential>(new VariableNameOrder());
+                new TreeMap<>(new VariableNameOrder());
         orderedLwInferenceResult.putAll(results);
 
         // Printing
@@ -231,7 +226,7 @@ public class StorageTest {
     }
 
     /*
-     * Prints a string like:
+     * Prints a "string" like:
      * ----------
      * - string -
      * ----------

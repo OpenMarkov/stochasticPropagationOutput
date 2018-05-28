@@ -14,21 +14,30 @@ import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 
 /**
- * Writes to xlsx
+ * Writes the result of propagating a stochastic algorithm to a xlsx file.
  *
  * @author iagoparis
  */
-public class XlsxWriter {
+class XlsxWrite {
 
-    XlsxWriter(StochasticPropagationOutputFrame frame,
-               StochasticPropagation algorithm, HashMap<Variable, TablePotential> exactPosteriorValues, int samplePrintLimit) {
+    /**
+     * The constructor is the act of writing. You don't need to assign it to a variable.
+     *
+     * @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
+     *               - A probNet and
+     *               - A stringDatabase for localization
+     * @param algorithm the StochasticPropagationAlgorithm which comes from imports.
+     * @param exactPosteriorValues the posteriorValues of an exact algortihm.
+     * @param samplePrintLimit the maximum samples printed in the xlsx.
+     */
+    XlsxWrite(StochasticPropagationOutputFrame dialog,
+              StochasticPropagation algorithm, HashMap<Variable, TablePotential> exactPosteriorValues, int samplePrintLimit) {
 
         /*"********
          * Colors *
@@ -46,7 +55,8 @@ public class XlsxWriter {
         String FILE_NAME;
 
         /* Save dialog */
-        JFileChooser fileChooser = new JFileChooser(){ // These lines ask for overwrite confirmation
+        JFileChooser fileChooser = new JFileChooser(){
+            // Ask for overwrite confirmation
             @Override
             public void approveSelection(){
                 File f = getSelectedFile();
@@ -70,14 +80,15 @@ public class XlsxWriter {
             }
         };
 
-        fileChooser.setSelectedFile(new File(formatCleaner(frame.probNet.getName()) + " " + frame.algorithmName + ".xlsx"));
-        int optionChosen = fileChooser.showSaveDialog(frame);
+        // Save the file
+        fileChooser.setSelectedFile(new File(formatCleaner(dialog.probNet.getName()) + " " + dialog.algorithmName + ".xlsx"));
+        int optionChosen = fileChooser.showSaveDialog(dialog);
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
             FILE_NAME = fileChooser.getSelectedFile().getAbsolutePath();
             if (!FILE_NAME.endsWith(".xlsx")) {
                 FILE_NAME += ".xlsx";
             }
-            frame.dispose(); // Closes the dialog
+            dialog.dispose(); // Closes the dialog
         } else {
             return; // If x button or cancel, close only save dialog
         }
@@ -87,7 +98,7 @@ public class XlsxWriter {
          * Getting data from the algorithm *
          ***********************************/
 
-        // Posterior values, get them from memory instead of computing again since this method is called write,
+        // Posterior values, get them from memory instead of propagating again since this method is called write,
         // it should only write.
         HashMap<Variable, TablePotential> results = algorithm.getLastPosteriorValues();
 
@@ -100,8 +111,8 @@ public class XlsxWriter {
             }
 
         } catch(NullPointerException e) { // Case of empty database and no database
-            JOptionPane.showMessageDialog(frame,
-                    frame.stringDatabase.getString("Errors.NoDatabase"), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(dialog,
+                    dialog.stringDatabase.getString("Errors.NoDatabase"), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -127,9 +138,9 @@ public class XlsxWriter {
 
         XSSFWorkbook workbook = new XSSFWorkbook();
 
-        // Styles
+        /* Styles */
 
-        // Font with big emphasis for the next styles
+        /// Font with big emphasis for the next styles
         XSSFFont bigBoldArial = workbook.createFont();
         bigBoldArial.setFontName("Arial");
         bigBoldArial.setFontHeightInPoints((short) 11);
@@ -160,7 +171,7 @@ public class XlsxWriter {
 
 
 
-        // Font with big emphasis and white for contrast
+        /// Font with big emphasis and white for contrast
         XSSFFont bigWhiteArial = workbook.createFont();
         bigWhiteArial.setFontName("Arial");
         bigWhiteArial.setFontHeightInPoints((short) 11);
@@ -176,7 +187,7 @@ public class XlsxWriter {
 
 
 
-        // Font with a bit less emphasis
+        /// Font with a bit less emphasis
         XSSFFont boldArial = workbook.createFont();
         boldArial.setFontName("Arial");
         boldArial.setFontHeightInPoints((short) 10);
@@ -192,7 +203,7 @@ public class XlsxWriter {
         XSSFCellStyle smartDecimals = workbook.createCellStyle();
         smartDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.####"));
 
-        // No more than four decimal places
+        // No more than two decimal places
         XSSFCellStyle smartFewDecimals = workbook.createCellStyle();
         smartFewDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.##"));
 
@@ -201,15 +212,15 @@ public class XlsxWriter {
         /*"******************
          * Sheet of samples *
          ********************/
-        XSSFSheet samples = workbook.createSheet(frame.stringDatabase.getString("SheetNames.Samples"));
+        XSSFSheet samples = workbook.createSheet(dialog.stringDatabase.getString("SheetNames.Samples"));
 
         /* Title row */
         Row titlesRow = samples.createRow(0);
-        titlesRow.createCell(0).setCellValue(frame.stringDatabase.getString("ColumnTitles.SampleN"));
+        titlesRow.createCell(0).setCellValue(dialog.stringDatabase.getString("ColumnTitles.SampleN"));
         for (int colNum = 1; colNum < sampledVariables.size() + 1; colNum++) { // Names of variables
             titlesRow.createCell(colNum).setCellValue(sampledVariables.get(colNum - 1).toString());
         }
-        titlesRow.createCell(sampledVariables.size() + 1).setCellValue(frame.stringDatabase.
+        titlesRow.createCell(sampledVariables.size() + 1).setCellValue(dialog.stringDatabase.
                 getString("ColumnTitles.Weight"));
 
         // Apply header style
@@ -217,14 +228,15 @@ public class XlsxWriter {
             titlesRow.getCell(colNum).setCellStyle(topTable);
         }
 
-        /* Samples rows */
+        /* Sample's rows */
         int rowNum;
 
-        // Limits samples printing to 1000
+        // Limits samples printing to the user-chosen limit
         int limit = samplePrintLimit;
         if (sampleStorage.length < samplePrintLimit) {
             limit = sampleStorage.length;
         }
+
         for (rowNum = 1; rowNum < limit + 1; rowNum++) {
 
             Row sampleRow = samples.createRow(rowNum);
@@ -243,7 +255,8 @@ public class XlsxWriter {
             }
 
             // Create the specific style to convey graphically the weight
-            XSSFCellStyle coloredSample = workbook.createCellStyle(); // The style must be reinitialized
+
+            XSSFCellStyle coloredSample = workbook.createCellStyle(); // The style must be reinitialized or it won't update
             coloredSample.setFillForegroundColor(new XSSFColor(weightColor));
             coloredSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             // and set it.
@@ -255,7 +268,7 @@ public class XlsxWriter {
         if (rowNum == limit + 1 && rowNum < sampleStorage.length) {
             Row sampleRow = samples.createRow(rowNum);
             sampleRow.createCell(0).setCellValue((sampleStorage.length - limit) + " " +
-                    frame.stringDatabase.getString("SamplesMore"));
+                    dialog.stringDatabase.getString("SamplesMore"));
         }
 
         // Auto-size columns of first sheet
@@ -268,61 +281,62 @@ public class XlsxWriter {
          * Sheet of general stats *
          **************************/
 
-        XSSFSheet generalStats = workbook.createSheet(frame.stringDatabase.getString("SheetNames.GeneralStats"));
+        XSSFSheet generalStats = workbook.createSheet(dialog.stringDatabase.getString("SheetNames.GeneralStats"));
 
         /* Rows of algorithm data */
-        generalStats.createRow(0).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(0).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.Algorithm"));
         generalStats.getRow(0).getCell(0).setCellStyle(topTable);
-        generalStats.getRow(0).createCell(1).setCellValue(frame.algorithmName);
+        generalStats.getRow(0).createCell(1).setCellValue(dialog.algorithmName);
         generalStats.getRow(0).getCell(1).setCellStyle(subTopTable);
 
-        generalStats.createRow(1).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(1).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.Runtime"));
         generalStats.getRow(1).getCell(0).setCellStyle(topTable);
         generalStats.getRow(1).createCell(1).
                 setCellValue(algorithm.getAlgorithmExecutionTime());
         generalStats.getRow(1).getCell(1).setCellStyle(smartFewDecimals);
 
-        generalStats.createRow(2).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(2).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.RuntimePerSample"));
         generalStats.getRow(2).getCell(0).setCellStyle(topTable);
         generalStats.getRow(2).createCell(1).
                 setCellValue(algorithm.getAlgorithmExecutionTime()/algorithm.getSampleSize());
         generalStats.getRow(2).getCell(1).setCellStyle(smartDecimals);
 
-        generalStats.createRow(3).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(3).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.TotalSamples"));
         generalStats.getRow(3).getCell(0).setCellStyle(topTable);
         generalStats.getRow(3).createCell(1).setCellValue(algorithm.getSampleSize());
 
-        generalStats.createRow(4).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(4).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.ValidSamples"));
         generalStats.getRow(4).getCell(0).setCellStyle(topTable);
         generalStats.getRow(4).createCell(1).setCellValue(algorithm.getNumPositiveSamples());
 
-        generalStats.createRow(5).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(5).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.AccumulatedWeight"));
         generalStats.getRow(5).getCell(0).setCellStyle(topTable);
         generalStats.getRow(5).createCell(1).setCellValue(algorithm.getAccumulatedWeight());
         generalStats.getRow(5).getCell(1).setCellStyle(smartFewDecimals);
 
-        generalStats.createRow(6).createCell(0).setCellValue(frame.stringDatabase.
+        generalStats.createRow(6).createCell(0).setCellValue(dialog.stringDatabase.
                 getString("RowTitles.ExactAlgorithmName"));
         generalStats.getRow(6).getCell(0).setCellStyle(topTable);
-        generalStats.getRow(6).createCell(1).setCellValue(frame.stringDatabase.getString("Algorithms.Hugin"));
+        generalStats.getRow(6).createCell(1).setCellValue(dialog.stringDatabase.getString("Algorithms.Hugin"));
 
         // Empty row
 
-        rowNum = 8; // ...rows written until here
+        rowNum = 8; // rows written until now
 
         /* Row of titles */
         titlesRow = generalStats.createRow(rowNum);
-        titlesRow.createCell(0).setCellValue(frame.stringDatabase.getString("ColumnTitles.Variable"));
+        titlesRow.createCell(0).setCellValue(dialog.stringDatabase.getString("ColumnTitles.Variable"));
 
         // Big long cell for state names
         generalStats.addMergedRegion(new CellRangeAddress(rowNum, rowNum, 1, maxNStates));
-        titlesRow.createCell(1).setCellValue(frame.stringDatabase.getString("ColumnTitles.States"));
+        titlesRow.createCell(1).setCellValue(dialog.stringDatabase.getString("ColumnTitles.States"));
+
         // Set header style
         for (int colNum = 0; colNum < 2; colNum++) {
             titlesRow.getCell(colNum).setCellStyle(centeredTopTable);
@@ -332,7 +346,6 @@ public class XlsxWriter {
 
         // Write about evidence variables that have not been sampled
         for (Variable evidenceVariable : evidenceVariables) {
-
             if (!sampledVariables.contains(evidenceVariable)) {
 
                 /* Row of names */
@@ -350,24 +363,24 @@ public class XlsxWriter {
                 }
 
                 /* Row of occurrences */
-                // Write non-sampled for them
+                // Write "non-sampled"
                 Row occurrencesRow = generalStats.createRow(rowNum + 1);
                 Cell nSamples = occurrencesRow.createCell(0);
-                nSamples.setCellValue(frame.stringDatabase.getString("RowTitles.Ocurrences"));
-                nSamples.setCellStyle(subTopTable)
-                ;
-                // Write non-sampled
+                nSamples.setCellValue(dialog.stringDatabase.getString("RowTitles.Ocurrences"));
+                nSamples.setCellStyle(subTopTable);
+
                 for (int colNum = 1; colNum < evidenceVariable.getNumStates() + 1; colNum++) {
                     occurrencesRow.createCell(colNum)
-                            .setCellValue(frame.stringDatabase.getString("NonSampled"));
+                            .setCellValue(dialog.stringDatabase.getString("NonSampled"));
                 }
 
-                /* Row of approximate probabilities */
+                /* Row of finding */
+                // Write the finding
                 Row approxProbsRow = generalStats.createRow(rowNum + 2);
                 Cell approximatedProbs = approxProbsRow.createCell(0);
-                approximatedProbs.setCellValue(frame.stringDatabase.getString("RowTitles.ApproximatedProbability"));
+                approximatedProbs.setCellValue(dialog.stringDatabase.getString("RowTitles.Finding"));
                 approximatedProbs.setCellStyle(subTopTable);
-                // Write the finding
+
                 for (int colNum = 1; colNum < evidenceVariable.getNumStates() + 1; colNum++) {
                     int value = 0;
                     if (evidence.getState(evidenceVariable) == colNum - 1) {
@@ -376,28 +389,13 @@ public class XlsxWriter {
                     approxProbsRow.createCell(colNum).setCellValue(value);
                 }
 
+                // Empty row
 
-                /* Row of exact probabilities */
-                Row exactProbsRow = generalStats.createRow(rowNum + 3);
-                Cell exactProbs = exactProbsRow.createCell(0);
-                exactProbs.setCellValue(frame.stringDatabase.getString("RowTitles.ExactProbability"));
-                exactProbs.setCellStyle(subTopTable);
-                // Write the finding
-                for (int colNum = 1; colNum < evidenceVariable.getNumStates() + 1; colNum++) {
-                    int value = 0;
-                    if (evidence.getState(evidenceVariable) == colNum - 1) {
-                        value = 1;
-                    }
-                    exactProbsRow.createCell(colNum).setCellValue(value);
-                }
-
-
-                /* Empty row */
-                rowNum += 5;
+                rowNum += 4; // Go to the next variable (each variable uses 4 rows)
             }
         }
 
-        rowNum += 1; // Another empty row for clarity.
+        rowNum ++; // Another empty row for clarity.
 
         // Write sampled variables
         for (int variablePosition = 0; variablePosition < sampledVariables.size(); variablePosition++) {
@@ -410,7 +408,7 @@ public class XlsxWriter {
             Cell variableName = namesRow.createCell(0);
             variableName.setCellValue(sampledVariables.get(variablePosition).toString());
 
-            // Then write the names of its states
+            // and then the names of its states
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
                 Cell stateName = namesRow.createCell(colNum);
                 stateName.setCellValue(variableToWrite.getStateName(colNum - 1));
@@ -430,9 +428,9 @@ public class XlsxWriter {
 
             /* Row of occurrences */
             Row occurrencesRows = generalStats.createRow(rowNum + 1);
-            // Write the title of the row: nº of samples
+            // Write the title of the row
             Cell nSamples = occurrencesRows.createCell(0);
-            nSamples.setCellValue(frame.stringDatabase.getString("RowTitles.Ocurrences"));
+            nSamples.setCellValue(dialog.stringDatabase.getString("RowTitles.Ocurrences"));
             nSamples.setCellStyle(subTopTable);
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
@@ -442,14 +440,14 @@ public class XlsxWriter {
 
             /* Row of approximate probabilities */
             Row approxProbsRow = generalStats.createRow(rowNum + 2);
-            // Write the title of the row: Approximated probability
+            // Write the title of the row
             Cell approximatedProbs = approxProbsRow.createCell(0);
-            approximatedProbs.setCellValue(frame.stringDatabase.getString("RowTitles.ApproximatedProbability"));
+            approximatedProbs.setCellValue(dialog.stringDatabase.getString("RowTitles.ApproximatedProbability"));
             approximatedProbs.setCellStyle(subTopTable);
-            // Write how many times each state has been sampled
+            // Write the sampled probability
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
                 if (evidenceVariables.contains(variableToWrite)) {
-                    // Write the finding
+                    // Logic Sampling: in case of a sampled evidence variable, probability = 1 for the finding.
                     int value = 0;
                     if (evidence.getState(variableToWrite) == colNum - 1) {
                         value = 1;
@@ -457,7 +455,6 @@ public class XlsxWriter {
                     approxProbsRow.createCell(colNum).setCellValue(value);
 
                 } else {
-                    // Write the accumulated probability
                     approxProbsRow.createCell(colNum)
                             .setCellValue(results.get(variableToWrite).getValues()[colNum - 1]);
                 }
@@ -467,9 +464,9 @@ public class XlsxWriter {
 
             /* Row of exact probabilities */
             Row exactProbsRow = generalStats.createRow(rowNum + 3);
-            // Write the title of the row: Approximated probability
+            // Write the title of the row
             Cell exactProbs = exactProbsRow.createCell(0);
-            exactProbs.setCellValue(frame.stringDatabase.getString("RowTitles.ExactProbability"));
+            exactProbs.setCellValue(dialog.stringDatabase.getString("RowTitles.ExactProbability"));
             exactProbs.setCellStyle(subTopTable);
             // Write how many times each state has been sampled
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
@@ -478,30 +475,31 @@ public class XlsxWriter {
                 exactProbsRow.getCell(colNum).setCellStyle(smartDecimals);
             }
 
-            /* Empty row */
-            rowNum += 5; // Go to the next variable (the for loop runs through rows five by five)
+            // Empty row
+
+            rowNum += 5; // Go to the next variable (each variable uses 5 rows)
 
         }
 
-        // Auto-size columns of second sheet (+ 1 in the for limit just in case)
-        for (int colNum = 0; colNum < maxNStates + 2 + 1; colNum++) {
+        // Auto-size columns of second sheet (variable column + states columns)
+        for (int colNum = 0; colNum <= 1 + maxNStates; colNum++) {
             generalStats.autoSizeColumn(colNum);
         }
 
 
 
-        // Output the file
+        /*"*****************
+         * Output the file *
+         *******************/
         try {
             FileOutputStream outputStream = new FileOutputStream(FILE_NAME);
             workbook.write(outputStream);
             // remember to close
             outputStream.close();
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
         } catch (IOException e) {
             e.printStackTrace();
         }
-        System.out.println(frame.stringDatabase.getString("Conclusion") + FILE_NAME);
+        System.out.println(dialog.stringDatabase.getString("Conclusion") + FILE_NAME);
     }
 
     /*
@@ -512,8 +510,8 @@ public class XlsxWriter {
     private int getStateOccurrences(double[][] storage, int variablePosition, double stateIndex){
 
         int sum = 0;
-        for (int sampleNum = 0; sampleNum < storage.length; sampleNum++) {
-            if (storage[sampleNum][variablePosition] == stateIndex) {
+        for (double[] sample : storage) {
+            if (sample[variablePosition] == stateIndex) {
                 sum++;
             }
         }
@@ -525,7 +523,7 @@ public class XlsxWriter {
 
         if (name.contains(".")) {
 
-            int lastPointPosition = 0;
+            int lastPointPosition;
             String restOfName = name;
 
             do {

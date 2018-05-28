@@ -39,7 +39,7 @@ import java.util.HashMap;
     protected ProbNet probNet;
     private EvidenceCase preResolutionEvidence;
 	private EvidenceCase postResolutionEvidence;
-    protected String algorithmName;
+    String algorithmName;
 
     // Gui components
     private ButtonGroup algorithms;
@@ -50,14 +50,14 @@ import java.util.HashMap;
     /**
      * Localized stringDatabase
      */
-    protected StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
+    StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
 	/**
-	 * The constructor creates the window.
+	 * The constructor creates the dialog's window.
 	 *
 	 * @param owner window that owns the dialog.
 	 */
-	public StochasticPropagationOutputFrame(JFrame owner) {
+    StochasticPropagationOutputFrame(JFrame owner) {
         super(owner);
         this.setTitle(stringDatabase.getString("StochasticPropagationOutput.Window"));
 
@@ -137,7 +137,8 @@ import java.util.HashMap;
 		this.pack();  // Sizes window to preferred size of contents.
 	}
 
-    // Listener for the dialog events. It only listens to the xlsx button.
+    // Listener for the dialog events. It only listens to the xlsx button
+    // and retrieves data from attributes of the dialog.
 	@Override
 	public void actionPerformed(ActionEvent actionEvent) {
 
@@ -169,13 +170,13 @@ import java.util.HashMap;
         exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
         exactAlgorithm.compilePriorPotentials();
 
-        // Set the evidence for the algorithms
+        // Set the evidence in the algorithms
         algorithm.setPreResolutionEvidence(preResolutionEvidence);
         algorithm.setPostResolutionEvidence(postResolutionEvidence);
         exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
 
-		// Set the samples from the GUI text field into the stochastic algorithm
+		// Set the sample size from the GUI text field into the stochastic algorithm
         int sampleSize;
         try {
             sampleSize = Integer.parseInt(sampleSizeNumber.getText());
@@ -194,7 +195,7 @@ import java.util.HashMap;
         algorithm.setStoringSamples(true);
 
 
-        // Set the limit of printed samples from the GUI text field in the xlsxWriter
+        // Set the limit of printed samples from the GUI text field for the writing action
         int samplePrintLimit;
         try {
             if (printOnly.isSelected()) {
@@ -212,8 +213,6 @@ import java.util.HashMap;
             return;
         }
 
-
-
 		// Propagate
         HashMap<Variable, TablePotential> exactPosteriorValues;
         try {
@@ -228,6 +227,6 @@ import java.util.HashMap;
         }
 
         // Write to xlsx
-            new XlsxWriter(this, algorithm, exactPosteriorValues, samplePrintLimit);
+            new XlsxWrite(this, algorithm, exactPosteriorValues, samplePrintLimit);
 	}
 }

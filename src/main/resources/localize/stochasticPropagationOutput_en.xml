@@ -14,8 +14,6 @@
         <DefaultFirstSamples value="1000"/>
     </Dialog>
 
-    <!-- Changes in this block will result in errors in a switch in StochasticPropagationOutputFrame.
-Switch cases must be constant and because of that, changed manually-->
     <Algorithms>
         <LikelihoodWeighting value="Likelihood Weighting"/>
         <LogicSampling value="Logic Sampling"/>
@@ -44,6 +42,7 @@ Switch cases must be constant and because of that, changed manually-->
         <ExactAlgorithmName value="Exact Algorithm"/>
 
         <Ocurrences value="Ocurrences"/>
+        <Findings value="Findings"/>
         <ApproximatedProbability value="Approximated probability"/>
         <ExactProbability value="Exact probability"/>
     </RowTitles>
