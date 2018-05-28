@@ -32,72 +32,75 @@ import java.util.HashMap;
  *
  * @author iagoparis
  */
-@ToolPlugin(name = "StochasticPropagationOutput", command = "Tools.StochasticPropagationOutput") public class StochasticPropagationOutputFrame
-		extends JDialog implements ActionListener {
+@ToolPlugin(name = "StochasticPropagationOutput", command = "Tools.StochasticPropagationOutput")
+public class StochasticPropagationOutputFrame extends JDialog implements ActionListener {
 
 
     protected ProbNet probNet;
     private EvidenceCase preResolutionEvidence;
-	private EvidenceCase postResolutionEvidence;
+    private EvidenceCase postResolutionEvidence;
     String algorithmName;
 
     // Gui components
     private ButtonGroup algorithms;
-	private JTextField sampleSizeNumber;
-	private JTextField firstSamplesNumber;
-	private JCheckBox printOnly;
+    private JTextField sampleSizeNumber;
+    private JTextField firstSamplesNumber;
+    private JCheckBox printOnly;
 
     /**
      * Localized stringDatabase
      */
     StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
-	/**
-	 * The constructor creates the dialog's window.
-	 *
-	 * @param owner window that owns the dialog.
-	 */
+    /**
+     * The constructor creates the dialog's window.
+     *
+     * @param owner window that owns the dialog.
+     */
     public StochasticPropagationOutputFrame(JFrame owner) {
         super(owner);
         this.setTitle(stringDatabase.getString("StochasticPropagationOutput.Window"));
 
         // Get data from the net
-		try {
-			probNet = MainPanel.getUniqueInstance().getMainPanelListenerAssistant().getCurrentNetworkPanel()
-					.getProbNet();
+        try {
+            probNet = MainPanel.getUniqueInstance().getMainPanelListenerAssistant().getCurrentNetworkPanel()
+                    .getProbNet();
             preResolutionEvidence = MainPanel.getUniqueInstance().
                     getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getPreResolutionEvidence();
             postResolutionEvidence = MainPanel.getUniqueInstance().
                     getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getCurrentEvidenceCase();
 
-			if (probNet.getNumNodes() == 0) {
-                JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),"Error", JOptionPane.ERROR_MESSAGE);
+            if (probNet.getNumNodes() == 0) {
+                JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),
+                        "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-		} catch (NullPointerException e) {
-			JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.NoNet"),"Error", JOptionPane.ERROR_MESSAGE);
-			return;
-		}
+        } catch (NullPointerException e) {
+            JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.NoNet"),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
-		// Window basics
-		JPanel content = new JPanel();
+        // Window basics
+        JPanel content = new JPanel();
         Border padding = BorderFactory.createEmptyBorder(10, 10, 10, 10);
         content.setBorder(padding);
-		this.setContentPane(content);
-		this.setLocation(300,300);
-		this.setDefaultCloseOperation( JFrame.HIDE_ON_CLOSE );
-		this.setVisible(true);
+        this.setContentPane(content);
+        this.setLocation(300, 300);
+        this.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        this.setVisible(true);
 
 
-		/*"********
-		 * Dialog *
-		 **********/
-		content.setLayout(new GridLayout(5,1,3,3));
+        /*"********
+         * Dialog *
+         **********/
+        content.setLayout(new GridLayout(5, 1, 3, 3));
 
         // Algorithm buttons
         algorithms = new ButtonGroup(); // The round checkboxes that allow only one option enabled.
 
-        JRadioButton likelihoodWeighting = new JRadioButton(stringDatabase.getString("Algorithms.LikelihoodWeighting"));
+        JRadioButton likelihoodWeighting = new JRadioButton(stringDatabase.
+                getString("Algorithms.LikelihoodWeighting"));
         likelihoodWeighting.setActionCommand(stringDatabase.getString("Algorithms.LikelihoodWeighting"));
         algorithms.add(likelihoodWeighting);
         content.add(likelihoodWeighting);
@@ -134,13 +137,13 @@ import java.util.HashMap;
         xlsxOutput.addActionListener(this); // Only component listened
         content.add(xlsxOutput);
 
-		this.pack();  // Sizes window to preferred size of contents.
-	}
+        this.pack();  // Sizes window to preferred size of contents.
+    }
 
     // Listener for the dialog events. It only listens to the xlsx button
     // and retrieves data from attributes of the dialog.
-	@Override
-	public void actionPerformed(ActionEvent actionEvent) {
+    @Override
+    public void actionPerformed(ActionEvent actionEvent) {
 
         ButtonModel algorithmButton = algorithms.getSelection();
         StochasticPropagation algorithm;
@@ -155,7 +158,7 @@ import java.util.HashMap;
                 algorithm = new LogicSampling(probNet);
             } else {
                 JOptionPane.showMessageDialog(this,
-                        stringDatabase.getString("Errors.NoAlgorithm"),"Error", JOptionPane.ERROR_MESSAGE);
+                        stringDatabase.getString("Errors.NoAlgorithm"), "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             exactAlgorithm = new HuginPropagation(probNet);
@@ -176,7 +179,7 @@ import java.util.HashMap;
         exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
 
-		// Set the sample size from the GUI text field into the stochastic algorithm
+        // Set the sample size from the GUI text field into the stochastic algorithm
         int sampleSize;
         try {
             sampleSize = Integer.parseInt(sampleSizeNumber.getText());
@@ -187,7 +190,7 @@ import java.util.HashMap;
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.WrongSamples"),"Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.WrongSamples"), "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -213,20 +216,20 @@ import java.util.HashMap;
             return;
         }
 
-		// Propagate
+        // Propagate
         HashMap<Variable, TablePotential> exactPosteriorValues;
         try {
             algorithm.getPosteriorValues();
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.InvalidEvidence"),"Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.InvalidEvidence"), "Error", JOptionPane.ERROR_MESSAGE);
             // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
             // need evidence to be fused.
             return;
         }
 
         // Write to xlsx
-            new XlsxWrite(this, algorithm, exactPosteriorValues, samplePrintLimit);
-	}
+        new XlsxWrite(this, algorithm, exactPosteriorValues, samplePrintLimit);
+    }
 }
