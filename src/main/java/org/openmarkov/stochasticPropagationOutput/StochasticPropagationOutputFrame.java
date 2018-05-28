@@ -173,7 +173,6 @@ import java.util.HashMap;
         algorithm.setPreResolutionEvidence(preResolutionEvidence);
         algorithm.setPostResolutionEvidence(postResolutionEvidence);
         exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
-        // TODO make Hugin see PostResolutionEvidence
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
 
 		// Set the samples from the GUI text field into the stochastic algorithm
