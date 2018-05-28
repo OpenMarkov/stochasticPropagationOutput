@@ -57,7 +57,7 @@ import java.util.HashMap;
 	 *
 	 * @param owner window that owns the dialog.
 	 */
-    StochasticPropagationOutputFrame(JFrame owner) {
+    public StochasticPropagationOutputFrame(JFrame owner) {
         super(owner);
         this.setTitle(stringDatabase.getString("StochasticPropagationOutput.Window"));
 
