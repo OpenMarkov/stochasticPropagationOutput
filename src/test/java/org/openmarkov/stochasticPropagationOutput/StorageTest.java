@@ -28,7 +28,6 @@ public class StorageTest {
     public enum AlgorithmName {LIKELIHOOD_WEIGHTING, LOGIC_SAMPLING}; // Possible algorithms
 
     private StochasticPropagationOutputFrame dialog;
-    private XlsxWriter writer;
 
 
     /**
@@ -49,7 +48,13 @@ public class StorageTest {
     /*
      * It tests the xlsx writer for stochastic propagation data in 8 cases:
      *
-     * Both likelihood weighting and logic sampling with 4 evidence cases each:
+     * Net: ExamplesNets.bigNet()
+     *
+     * Algorithms:
+     * - Likelihood Weighting
+     * - Logic Sampling
+     *
+     * Evidence cases:
      * - 0 findings
      * - 1 finding
      * - 2 findings
@@ -136,7 +141,7 @@ public class StorageTest {
                 HashMap<Variable,TablePotential> exactPosteriorValues = exactAlgorithm.getPosteriorValues();
 
                 // Writing
-                writer = new XlsxWriter(dialog, algorithm, exactPosteriorValues, 1000);
+                new XlsxWriter(dialog, algorithm, exactPosteriorValues, 85);
 
             }
 
@@ -225,31 +230,13 @@ public class StorageTest {
         System.out.println();
     }
 
-    /**
-     * Test if the format cleaner works properly. It will erase the last point and the (4-1) characters after.
-     */
-    @Test
-    public void testFormatCleaner() {
-
-        String[] names = new String[]{"myFirstNet.pgmx", "other..elv", ".", "h.a.r.d"};
-        String[] namesWithoutFormat = new String[]{"myFirstNet", "other.", ".", "h.a.r"};
-        String nameWithoutFormat;
-        for (int i = 0; i < names.length; i++) {
-            nameWithoutFormat = writer.formatCleaner(names[i]);
-            System.out.println((names[i] + " --> " + nameWithoutFormat));
-            Assert.assertEquals(nameWithoutFormat, namesWithoutFormat[i]);
-        }
-
-
-    }
-
     /*
      * Prints a string like:
      * ----------
      * - string -
      * ----------
      */
-    public void roundByBars(String string) {
+    private void roundByBars(String string) {
 
         // Top bar
         for (int i = 0; i < string.length() + 3; i++) {
