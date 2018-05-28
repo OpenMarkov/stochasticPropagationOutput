@@ -44,8 +44,6 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     // Gui components
     private ButtonGroup algorithms;
     private JTextField sampleSizeNumber;
-    private JTextField firstSamplesNumber;
-    private JCheckBox printOnly;
 
     /**
      * Localized stringDatabase
@@ -94,21 +92,31 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         /*"********
          * Dialog *
          **********/
-        content.setLayout(new GridLayout(5, 1, 3, 3));
+        GridBagLayout mainLayout = new GridBagLayout();
+        content.setLayout(mainLayout);
+        GridBagConstraints constraints = new GridBagConstraints();
 
         // Algorithm buttons
         algorithms = new ButtonGroup(); // The round checkboxes that allow only one option enabled.
+        JPanel algorithmsPanel = new JPanel();
+        algorithmsPanel.setBorder(BorderFactory.createTitledBorder("Stochastic algorithm"));
+        algorithmsPanel.setLayout(new GridLayout(2, 1, 1, 1));
 
         JRadioButton likelihoodWeighting = new JRadioButton(stringDatabase.
                 getString("Algorithms.LikelihoodWeighting"));
         likelihoodWeighting.setActionCommand(stringDatabase.getString("Algorithms.LikelihoodWeighting"));
         algorithms.add(likelihoodWeighting);
-        content.add(likelihoodWeighting);
+        algorithmsPanel.add(likelihoodWeighting);
 
         JRadioButton logicSampling = new JRadioButton(stringDatabase.getString("Algorithms.LogicSampling"));
         logicSampling.setActionCommand(stringDatabase.getString("Algorithms.LogicSampling"));
         algorithms.add(logicSampling);
-        content.add(logicSampling);
+        algorithmsPanel.add(logicSampling);
+
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        constraints.weighty = 1;
+        content.add(algorithmsPanel, constraints);
 
         likelihoodWeighting.setSelected(true); // Likelihood weighting by default
 
@@ -117,25 +125,23 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         JPanel sampleSize = new JPanel();
         JLabel NumberOfSamples = new JLabel(stringDatabase.getString("Dialog.NSamples"));
         sampleSize.add(NumberOfSamples);
-        sampleSizeNumber = new JTextField(stringDatabase.getString("Dialog.DefaultSamples"));
+        sampleSizeNumber = new JTextField(stringDatabase.getString("Dialog.DefaultSamples"), 5);
         sampleSize.add(sampleSizeNumber);
-        content.add(sampleSize);
+        sampleSize.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Print only the first n samples checkbox
-        JPanel firstN = new JPanel();
-        printOnly = new JCheckBox(stringDatabase.getString("Dialog.PrintOnly"));
-        printOnly.setSelected(true);
-        firstN.add(printOnly);
-        firstSamplesNumber = new JTextField(stringDatabase.getString("Dialog.DefaultFirstSamples"));
-        firstN.add(firstSamplesNumber);
-        JLabel samplesWord = new JLabel(stringDatabase.getString("SheetNames.Samples").toLowerCase());
-        firstN.add(samplesWord);
-        content.add(firstN);
+        constraints.gridx = 0;
+        constraints.gridy = 1;
+        constraints.weighty = 0.5;
+        content.add(sampleSize, constraints);
 
         // Save to xlsx button
         JButton xlsxOutput = new JButton(stringDatabase.getString("Dialog.PrintXlsx"));
         xlsxOutput.addActionListener(this); // Only component listened
-        content.add(xlsxOutput);
+
+        constraints.gridx = 0;
+        constraints.gridy = 2;
+        constraints.weighty = 2;
+        content.add(xlsxOutput, constraints);
 
         this.pack();  // Sizes window to preferred size of contents.
     }
@@ -149,6 +155,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         StochasticPropagation algorithm;
         ClusterPropagation exactAlgorithm;
         algorithmName = algorithmButton.getActionCommand();
+        System.out.println("I'm here");
 
         // Create the selected algorithms
         try {
@@ -197,25 +204,6 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         // Set the stochastic algorithm to store the samples
         algorithm.setStoringSamples(true);
 
-
-        // Set the limit of printed samples from the GUI text field for the writing action
-        int samplePrintLimit;
-        try {
-            if (printOnly.isSelected()) {
-                samplePrintLimit = Integer.parseInt(firstSamplesNumber.getText());
-                if (samplePrintLimit <= 0) {
-                    throw new NumberFormatException(); //
-                }
-            } else {
-                samplePrintLimit = sampleSize;
-            }
-
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.WrongSamples"), "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
         // Propagate
         HashMap<Variable, TablePotential> exactPosteriorValues;
         try {
@@ -230,6 +218,6 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         }
 
         // Write to xlsx
-        new XlsxWrite(this, algorithm, exactPosteriorValues, samplePrintLimit);
+        new XlsxWrite(this, algorithm, exactPosteriorValues);
     }
 }

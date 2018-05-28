@@ -28,16 +28,14 @@ class XlsxWrite {
 
     /**
      * The constructor is the act of writing. You don't need to assign it to a variable.
-     *
-     * @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
+     *  @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
      *               - A probNet and
      *               - A stringDatabase for localization
      * @param algorithm the StochasticPropagationAlgorithm which comes from imports.
      * @param exactPosteriorValues the posteriorValues of an exact algortihm.
-     * @param samplePrintLimit the maximum samples printed in the xlsx.
      */
-    XlsxWrite(StochasticPropagationOutputFrame dialog,
-              StochasticPropagation algorithm, HashMap<Variable, TablePotential> exactPosteriorValues, int samplePrintLimit) {
+    XlsxWrite(StochasticPropagationOutputFrame dialog, StochasticPropagation algorithm,
+            HashMap<Variable, TablePotential> exactPosteriorValues) {
 
         /*"********
          * Colors *
@@ -80,8 +78,9 @@ class XlsxWrite {
             }
         };
 
-        // Save the file
-        fileChooser.setSelectedFile(new File(formatCleaner(dialog.probNet.getName()) + " " + dialog.algorithmName + ".xlsx"));
+        // Choose the save file
+        fileChooser.setSelectedFile(new File(formatCleaner(dialog.probNet.getName()) + " "
+                + dialog.algorithmName + ".xlsx"));
         int optionChosen = fileChooser.showSaveDialog(dialog);
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
             FILE_NAME = fileChooser.getSelectedFile().getAbsolutePath();
@@ -231,13 +230,7 @@ class XlsxWrite {
         /* Sample's rows */
         int rowNum;
 
-        // Limits samples printing to the user-chosen limit
-        int limit = samplePrintLimit;
-        if (sampleStorage.length < samplePrintLimit) {
-            limit = sampleStorage.length;
-        }
-
-        for (rowNum = 1; rowNum < limit + 1; rowNum++) {
+        for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
 
             Row sampleRow = samples.createRow(rowNum);
             sampleRow.createCell(0).setCellValue(rowNum);
@@ -263,12 +256,6 @@ class XlsxWrite {
             for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) {
                 sampleRow.getCell(colNum).setCellStyle(coloredSample);
             }
-        }
-
-        if (rowNum == limit + 1 && rowNum < sampleStorage.length) {
-            Row sampleRow = samples.createRow(rowNum);
-            sampleRow.createCell(0).setCellValue((sampleStorage.length - limit) + " " +
-                    dialog.stringDatabase.getString("SamplesMore"));
         }
 
         // Auto-size columns of first sheet
