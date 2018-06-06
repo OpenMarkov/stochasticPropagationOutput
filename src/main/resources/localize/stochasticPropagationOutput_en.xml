@@ -8,10 +8,7 @@
 
     <Dialog>
         <NSamples value="Nº of samples"/>
-        <DefaultSamples value="10000"/>
         <PrintXlsx value="Export to a .xlsx file"/>
-        <PrintOnly value="Include only the first"/>
-        <DefaultFirstSamples value="1000"/>
     </Dialog>
 
     <Algorithms>
@@ -47,7 +44,6 @@
         <ExactProbability value="Exact probability"/>
     </RowTitles>
 
-    <SamplesMore value="samples more"/>
     <NonSampled value="Non sampled"/>
     <Conclusion value="An spreadsheet with sampling data has been saved at"/>
 

@@ -8,10 +8,7 @@
 
     <Dialog>
         <NSamples value="Nº de muestras"/>
-        <DefaultSamples value="10000"/>
         <PrintXlsx value="Exportar a un archivo .xlsx"/>
-        <PrintOnly value="Incluir solo las primeras"/>
-        <DefaultFirstSamples value="1000"/>
     </Dialog>
 
     <Algorithms>
@@ -47,7 +44,6 @@
         <ExactProbability value="Probabilidad exacta"/>
     </RowTitles>
 
-    <SamplesMore value="muestras más"/>
     <NonSampled value="No muestreado"/>
     <Conclusion value="Se ha guardado una hoja de cálculo con los datos del muestreo en"/>
 

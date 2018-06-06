@@ -35,7 +35,7 @@ import java.util.HashMap;
 @ToolPlugin(name = "StochasticPropagationOutput", command = "Tools.StochasticPropagationOutput")
 public class StochasticPropagationOutputFrame extends JDialog implements ActionListener {
 
-
+    private int DEFAULT_SAMPLES = 10000;
     protected ProbNet probNet;
     private EvidenceCase preResolutionEvidence;
     private EvidenceCase postResolutionEvidence;
@@ -125,7 +125,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         JPanel sampleSize = new JPanel();
         JLabel NumberOfSamples = new JLabel(stringDatabase.getString("Dialog.NSamples"));
         sampleSize.add(NumberOfSamples);
-        sampleSizeNumber = new JTextField(stringDatabase.getString("Dialog.DefaultSamples"), 5);
+        sampleSizeNumber = new JTextField(stringDatabase.getString(Integer.toString(DEFAULT_SAMPLES)), 5);
         sampleSize.add(sampleSizeNumber);
         sampleSize.setAlignmentX(Component.LEFT_ALIGNMENT);
 
