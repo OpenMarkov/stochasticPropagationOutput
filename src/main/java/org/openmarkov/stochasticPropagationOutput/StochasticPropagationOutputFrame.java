@@ -70,12 +70,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
 
             if (probNet.getNumNodes() == 0) {
                 JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),
-                        "Error", JOptionPane.ERROR_MESSAGE);
+						stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
                 return;
             }
         } catch (NullPointerException e) {
             JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.NoNet"),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -125,7 +125,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         JPanel sampleSize = new JPanel();
         JLabel NumberOfSamples = new JLabel(stringDatabase.getString("Dialog.NSamples"));
         sampleSize.add(NumberOfSamples);
-        sampleSizeNumber = new JTextField(stringDatabase.getString(Integer.toString(DEFAULT_SAMPLES)), 5);
+        sampleSizeNumber = new JTextField(Integer.toString(DEFAULT_SAMPLES), 6);
         sampleSize.add(sampleSizeNumber);
         sampleSize.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -165,14 +165,16 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                 algorithm = new LogicSampling(probNet);
             } else {
                 JOptionPane.showMessageDialog(this,
-                        stringDatabase.getString("Errors.NoAlgorithm"), "Error", JOptionPane.ERROR_MESSAGE);
+                        stringDatabase.getString("Errors.NoAlgorithm"),
+						stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
                 return;
             }
             exactAlgorithm = new HuginPropagation(probNet);
 
         } catch (NotEvaluableNetworkException e) {
             JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.InvalidNet"), "Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.InvalidNet"),
+					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -197,7 +199,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.WrongSamples"), "Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.WrongSamples"),
+					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -211,7 +214,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.InvalidEvidence"), "Error", JOptionPane.ERROR_MESSAGE);
+                    stringDatabase.getString("Errors.InvalidEvidence"),
+					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
             // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
             // need evidence to be fused.
             return;
