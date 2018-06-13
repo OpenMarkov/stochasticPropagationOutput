@@ -14,7 +14,7 @@
     <Algorithms>
         <LikelihoodWeighting value="Ponderación por verosimilitud"/>
         <LogicSampling value="Muestreo lógico"/>
-        <Hugin value="Propagación de Hugin"/>
+        <Hugin value="Agrupamiento"/>
     </Algorithms>
 
     <SheetNames>
@@ -40,7 +40,7 @@
 
         <Ocurrences value="Ocurrencias"/>
         <Findings value="Hallazgos"/>
-        <ApproximatedProbability value="Probabilidad acumulada"/>
+        <ApproximateProbability value="Probabilidad acumulada"/>
         <ExactProbability value="Probabilidad exacta"/>
     </RowTitles>
 

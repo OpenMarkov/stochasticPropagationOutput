@@ -14,7 +14,7 @@
     <Algorithms>
         <LikelihoodWeighting value="Likelihood Weighting"/>
         <LogicSampling value="Logic Sampling"/>
-        <Hugin value="Hugin Propagation"/>
+        <Hugin value="Clustering"/>
     </Algorithms>
 
     <SheetNames>
@@ -40,7 +40,7 @@
 
         <Ocurrences value="Ocurrences"/>
         <Findings value="Findings"/>
-        <ApproximatedProbability value="Approximated probability"/>
+        <ApproximateProbability value="Approximate probability"/>
         <ExactProbability value="Exact probability"/>
     </RowTitles>
 
