@@ -13,6 +13,7 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.network.*;
 
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.localize.StringDatabase;
@@ -25,6 +26,7 @@ import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 import java.util.HashMap;
 
 /**
@@ -40,6 +42,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     private EvidenceCase preResolutionEvidence;
     private EvidenceCase postResolutionEvidence;
     String algorithmName;
+    long startTime, elapsedMS;
 
     // Gui components
     private ButtonGroup algorithms;
@@ -67,12 +70,20 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                     getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getPreResolutionEvidence();
             postResolutionEvidence = MainPanel.getUniqueInstance().
                     getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getCurrentEvidenceCase();
-
+            // Stop if other than bayesian net
+            if (!(probNet.getNetworkType() instanceof BayesianNetworkType)) {
+                JOptionPane.showMessageDialog(this,
+                        stringDatabase.getString("Errors.InvalidNet"),
+                        stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            // Stop if no nodes in the net
             if (probNet.getNumNodes() == 0) {
                 JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),
 						stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
                 return;
             }
+        // Stop if there is no net opened yet
         } catch (NullPointerException e) {
             JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.NoNet"),
 					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
@@ -152,12 +163,11 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     public void actionPerformed(ActionEvent actionEvent) {
 
         ButtonModel algorithmButton = algorithms.getSelection();
-        StochasticPropagation algorithm;
         ClusterPropagation exactAlgorithm;
         algorithmName = algorithmButton.getActionCommand();
-        System.out.println("I'm here");
 
         // Create the selected algorithms
+        StochasticPropagation algorithm;
         try {
             if (algorithmName.equals(stringDatabase.getString("Algorithms.LikelihoodWeighting"))) {
                 algorithm = new LikelihoodWeighting(probNet);
@@ -221,7 +231,73 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             return;
         }
 
+        // Name for the spreadsheet created.
+        String fileName;
+
+        /* Save dialog */
+        JFileChooser fileChooser = new JFileChooser(){
+            // Ask for overwrite confirmation
+            @Override
+            public void approveSelection(){
+                File f = getSelectedFile();
+                if(f.exists() && getDialogType() == SAVE_DIALOG){
+                    int result = JOptionPane.showConfirmDialog(this,"The file exists, overwrite?",
+                            "Existing file",JOptionPane.YES_NO_CANCEL_OPTION);
+                    switch(result){
+                        case JOptionPane.YES_OPTION:
+                            super.approveSelection();
+                            return;
+                        case JOptionPane.NO_OPTION:
+                            return;
+                        case JOptionPane.CLOSED_OPTION:
+                            return;
+                        case JOptionPane.CANCEL_OPTION:
+                            cancelSelection();
+                            return;
+                    }
+                }
+                super.approveSelection();
+            }
+        };
+
+        // Choose the save file
+        fileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " "
+                + algorithmName + ".xlsx"));
+        int optionChosen = fileChooser.showSaveDialog(this);
+        if (optionChosen == JFileChooser.APPROVE_OPTION) {
+            fileName = fileChooser.getSelectedFile().getAbsolutePath();
+            if (!fileName.endsWith(".xlsx")) {
+                fileName += ".xlsx";
+            }
+            dispose(); // Closes the dialog
+        } else {
+            return; // If x button or cancel, close only save dialog
+        }
         // Write to xlsx
-        new XlsxWrite(this, algorithm, exactPosteriorValues);
+        new XlsxWrite(this, algorithm, exactPosteriorValues, fileName);
+
+    } // end of actionPerformed
+
+    // Given a file name. Deletes the (4-1) characters after and last dot (usually the format)
+    private String formatCleaner(String name) {
+
+        if (name.contains(".")) {
+
+            int lastPointPosition;
+            String restOfName = name;
+
+            do {
+                lastPointPosition = restOfName.indexOf(".");
+                restOfName = restOfName.substring(lastPointPosition + 1, restOfName.length());
+            } while (restOfName.contains("."));
+
+            if (restOfName.length() <= 4 && restOfName.length() > 0) {
+                return name.substring(0, name.length() - (restOfName.length() + 1)); // One for the point
+            } else {
+                return name;
+            }
+        } else {
+            return name;
+        }
     }
 }

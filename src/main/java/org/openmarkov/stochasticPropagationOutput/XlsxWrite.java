@@ -28,14 +28,16 @@ class XlsxWrite {
 
     /**
      * The constructor is the act of writing. You don't need to assign it to a variable.
-     *  @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
-     *               - A probNet and
-     *               - A stringDatabase for localization
+     * @param
+     * @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
+ *               - A probNet and
+ *               - A stringDatabase for localization
      * @param algorithm the StochasticPropagationAlgorithm which comes from imports.
-     * @param exactPosteriorValues the posteriorValues of an exact algortihm.
+     * @param exactPosteriorValues the posteriorValues of an exact algorithm.
+     * @param fileName
      */
     XlsxWrite(StochasticPropagationOutputFrame dialog, StochasticPropagation algorithm,
-            HashMap<Variable, TablePotential> exactPosteriorValues) {
+              HashMap<Variable, TablePotential> exactPosteriorValues, String fileName) {
 
         /*"********
          * Colors *
@@ -49,49 +51,11 @@ class XlsxWrite {
         final Color HEADER_COLOR = new Color(251, 210, 153);
         final Color HEADER_COLOR_2 = new Color(255, 220, 180);
 
-        // Name for the spreadsheet created.
-        String FILE_NAME;
+        final Color INCOMPATIBLE_SAMPLE = new Color(255,120,120);
+        final Color COMPATIBLE_SAMPLE = new Color(120,255,120);
 
-        /* Save dialog */
-        JFileChooser fileChooser = new JFileChooser(){
-            // Ask for overwrite confirmation
-            @Override
-            public void approveSelection(){
-                File f = getSelectedFile();
-                if(f.exists() && getDialogType() == SAVE_DIALOG){
-                    int result = JOptionPane.showConfirmDialog(this,"The file exists, overwrite?",
-                            "Existing file",JOptionPane.YES_NO_CANCEL_OPTION);
-                    switch(result){
-                        case JOptionPane.YES_OPTION:
-                            super.approveSelection();
-                            return;
-                        case JOptionPane.NO_OPTION:
-                            return;
-                        case JOptionPane.CLOSED_OPTION:
-                            return;
-                        case JOptionPane.CANCEL_OPTION:
-                            cancelSelection();
-                            return;
-                    }
-                }
-                super.approveSelection();
-            }
-        };
 
-        // Choose the save file
-        fileChooser.setSelectedFile(new File(formatCleaner(dialog.probNet.getName()) + " "
-                + dialog.algorithmName + ".xlsx"));
-        int optionChosen = fileChooser.showSaveDialog(dialog);
-        if (optionChosen == JFileChooser.APPROVE_OPTION) {
-            FILE_NAME = fileChooser.getSelectedFile().getAbsolutePath();
-            if (!FILE_NAME.endsWith(".xlsx")) {
-                FILE_NAME += ".xlsx";
-            }
-            dialog.dispose(); // Closes the dialog
-        } else {
-            return; // If x button or cancel, close only save dialog
-        }
-
+        dialog.startTime = System.nanoTime();
 
         /*"*********************************
          * Getting data from the algorithm *
@@ -130,7 +94,8 @@ class XlsxWrite {
         // Evidence variables
         EvidenceCase evidence = algorithm.getFusedEvidence();
         List<Variable> evidenceVariables = evidence.getVariables();
-
+        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        System.out.println("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " elapsed");
 
         /*"***********************
          * Creating the workbook *
@@ -139,6 +104,19 @@ class XlsxWrite {
         XSSFWorkbook workbook = new XSSFWorkbook();
 
         /* Styles */
+
+        // Styles to convey graphically the weight
+
+        // Weight = 0
+        XSSFCellStyle incompatibleSample = workbook.createCellStyle();
+        incompatibleSample.setFillForegroundColor(new XSSFColor(INCOMPATIBLE_SAMPLE));
+        incompatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        // Weight = 1
+        XSSFCellStyle compatibleSample = workbook.createCellStyle();
+        compatibleSample.setFillForegroundColor(new XSSFColor(COMPATIBLE_SAMPLE));
+        compatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
 
         /// Font with big emphasis for the next styles
         XSSFFont bigBoldArial = workbook.createFont();
@@ -205,7 +183,8 @@ class XlsxWrite {
         XSSFCellStyle smartFewDecimals = workbook.createCellStyle();
         smartFewDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.##"));
 
-
+        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        System.out.println("Workbook basics: " + Long.toString(dialog.elapsedMS) + " elapsed");
 
         /*"******************
          * Sheet of samples *
@@ -237,23 +216,14 @@ class XlsxWrite {
                 sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
             }
 
-            // Extract weight to create specific color
             double weight = sampleStorage[rowNum - 1][sampledVariables.size()];
-            Color weightColor;
-            if (weight == 0) {
-                weightColor = new Color(255,120,120);
-            } else {
-                weightColor = new Color(120,255,120);
-            }
 
-            // Create the specific style to convey graphically the weight
-
-            XSSFCellStyle coloredSample = workbook.createCellStyle(); // The style must be reinitialized or it won't update
-            coloredSample.setFillForegroundColor(new XSSFColor(weightColor));
-            coloredSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            // and set it.
             for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) {
-                sampleRow.getCell(colNum).setCellStyle(coloredSample);
+                if (weight == 0) {
+                    sampleRow.getCell(colNum).setCellStyle(incompatibleSample);
+                } else {
+                    sampleRow.getCell(colNum).setCellStyle(compatibleSample);
+                }
             }
         }
 
@@ -261,7 +231,8 @@ class XlsxWrite {
         for (int colNum = 0; colNum < sampledVariables.size() + 2; colNum++) {
             samples.autoSizeColumn(colNum);
         }
-
+        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        System.out.println("Samples: " + Long.toString(dialog.elapsedMS) + " elapsed");
 
         /*"************************
          * Sheet of general stats *
@@ -488,20 +459,26 @@ class XlsxWrite {
             generalStats.autoSizeColumn(colNum);
         }
 
-
+        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        System.out.println("General stats: " + Long.toString(dialog.elapsedMS) + " elapsed");
 
         /*"*****************
          * Output the file *
          *******************/
         try {
-            FileOutputStream outputStream = new FileOutputStream(FILE_NAME);
+            FileOutputStream outputStream = new FileOutputStream(fileName);
             workbook.write(outputStream);
             // remember to close
             outputStream.close();
         } catch (IOException e) {
             e.printStackTrace();
         }
-        System.out.println(dialog.stringDatabase.getString("Conclusion") + FILE_NAME);
+
+        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        System.out.println("Writing done: " + Long.toString(dialog.elapsedMS) + " elapsed");
+
+        System.out.println(dialog.stringDatabase.getString("Conclusion") + fileName);
+        JOptionPane.showMessageDialog(dialog, dialog.stringDatabase.getString("Conclusion") + fileName);
     }
 
     /*
@@ -520,26 +497,4 @@ class XlsxWrite {
         return sum;
     }
 
-    // Given a file name. Deletes the (4-1) characters after and last dot (usually the format)
-    private String formatCleaner(String name) {
-
-        if (name.contains(".")) {
-
-            int lastPointPosition;
-            String restOfName = name;
-
-            do {
-                lastPointPosition = restOfName.indexOf(".");
-                restOfName = restOfName.substring(lastPointPosition + 1, restOfName.length());
-            } while (restOfName.contains("."));
-
-            if (restOfName.length() <= 4 && restOfName.length() > 0) {
-                return name.substring(0, name.length() - (restOfName.length() + 1)); // One for the point
-            } else {
-                return name;
-            }
-        } else {
-            return name;
-        }
-    }
 }
