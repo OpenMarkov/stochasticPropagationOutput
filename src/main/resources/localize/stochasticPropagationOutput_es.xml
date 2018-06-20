@@ -39,7 +39,7 @@
         <ExactAlgorithmName value="Algoritmo exacto"/>
 
         <Ocurrences value="Ocurrencias"/>
-        <Findings value="Hallazgos"/>
+        <Finding value="Hallazgo"/>
         <ApproximateProbability value="Probabilidad acumulada"/>
         <ExactProbability value="Probabilidad exacta"/>
     </RowTitles>
