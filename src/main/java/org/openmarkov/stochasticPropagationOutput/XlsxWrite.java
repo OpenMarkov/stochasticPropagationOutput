@@ -207,7 +207,7 @@ class XlsxWrite {
 
         /* Sample's rows */
         int rowNum;
-
+        // TODO Either limit samples printing or make parallel
         for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
 
             Row sampleRow = samples.createRow(rowNum);
