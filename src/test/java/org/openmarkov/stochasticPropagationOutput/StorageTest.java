@@ -138,7 +138,7 @@ public class StorageTest {
                 HashMap<Variable,TablePotential> exactPosteriorValues = exactAlgorithm.getPosteriorValues();
 
                 // Writing
-                new XlsxWrite(dialog, algorithm, exactPosteriorValues);
+                new XlsxWrite(dialog, algorithm, exactPosteriorValues, "null");
 
             }
 
