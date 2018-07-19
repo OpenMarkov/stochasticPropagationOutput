@@ -94,8 +94,10 @@ class XlsxWrite {
         // Evidence variables
         EvidenceCase evidence = algorithm.getFusedEvidence();
         List<Variable> evidenceVariables = evidence.getVariables();
+
+        // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        System.out.println("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " elapsed");
+        System.out.println("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"***********************
          * Creating the workbook *
@@ -183,8 +185,9 @@ class XlsxWrite {
         XSSFCellStyle smartFewDecimals = workbook.createCellStyle();
         smartFewDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.##"));
 
+        // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        System.out.println("Workbook basics: " + Long.toString(dialog.elapsedMS) + " elapsed");
+        System.out.println("Workbook basics: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"******************
          * Sheet of samples *
@@ -231,8 +234,9 @@ class XlsxWrite {
         for (int colNum = 0; colNum < sampledVariables.size() + 2; colNum++) {
             samples.autoSizeColumn(colNum);
         }
+        // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        System.out.println("Samples: " + Long.toString(dialog.elapsedMS) + " elapsed");
+        System.out.println("Samples: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"************************
          * Sheet of general stats *
@@ -459,8 +463,9 @@ class XlsxWrite {
             generalStats.autoSizeColumn(colNum);
         }
 
+        // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        System.out.println("General stats: " + Long.toString(dialog.elapsedMS) + " elapsed");
+        System.out.println("General stats: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"*****************
          * Output the file *
@@ -474,8 +479,10 @@ class XlsxWrite {
             e.printStackTrace();
         }
 
+        // Time measuring for this phase
+        // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        System.out.println("Writing done: " + Long.toString(dialog.elapsedMS) + " elapsed");
+        System.out.println("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         System.out.println(dialog.stringDatabase.getString("Conclusion") + fileName);
         JOptionPane.showMessageDialog(dialog, dialog.stringDatabase.getString("Conclusion") + fileName);
