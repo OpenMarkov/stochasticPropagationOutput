@@ -26,7 +26,7 @@ public class StorageTest {
     private StochasticPropagation algorithm; // A place to put the algorithm instance that tests need
     public enum AlgorithmName {LIKELIHOOD_WEIGHTING, LOGIC_SAMPLING} // Possible algorithms
 
-    private StochasticPropagationOutputFrame dialog;  // Mock dialog to anchor the writing
+    private ProbNet probNet;  // Mock dialog to anchor the writing
 
 
     /*
@@ -36,14 +36,13 @@ public class StorageTest {
     @Before
     public void setUp() throws NodeNotFoundException {
         maxError = 2E-2;
-        JFrame frame = new JFrame("Test");
-        dialog = new StochasticPropagationOutputFrame(frame);
-        dialog.probNet = ExampleNets.bigNet();
-        dialog.stringDatabase = StringDatabase.getUniqueInstance();
+        probNet = ExampleNets.bigNet();
     }
 
     /**
-     * It tests the xlsx writer for stochastic propagation data in 8 cases:
+     * It tests the availability of the data needed to print a xlsx file. In particular the samples from the
+     * stochastic algorithm and the posterior values of clustering as an exact algorithm. The test only tries
+     * to get, it doesn't check the values.
      *
      * Net: ExamplesNets.bigNet()
      *
@@ -57,17 +56,13 @@ public class StorageTest {
      * - 2 findings
      * - 3 findings
      *
-     * Any of the 8 cases has assertions, but they will prompt a saveDialog to ask a place to save the xlsx created.
-     * Cancelling will not save the xlsx and continue with the next case.
-     * There is a glitch: the message "You must open a net to export data from it" is popping but closing it
-     * resumes the execution normally.
      *
      * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
      * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
      * @throws InvalidStateException when the state from the evidence is wrong.
      */
     @Test
-    public void testStorage()
+    public void testGetDataToPrint()
             throws 	InvalidStateException, IncompatibleEvidenceException, NotEvaluableNetworkException {
 
         AlgorithmName algorithmName;
@@ -76,12 +71,11 @@ public class StorageTest {
 
                 // Algorithm to use
                 algorithmName = AlgorithmName.values()[i];
-                dialog.algorithmName = algorithmName.name();
                 roundByBars(algorithmName.name());
 
 
                 // Get the variable list to add findings
-                List<Variable> variables = dialog.probNet.getVariables();
+                List<Variable> variables = probNet.getVariables();
 
                 EvidenceCase evidence;
 
@@ -115,7 +109,7 @@ public class StorageTest {
                 }
 
                 // Propagation
-                algorithm = returnChosenAlgorithm(dialog.probNet, algorithmName);
+                algorithm = returnChosenAlgorithm(probNet, algorithmName);
                 algorithm.setPostResolutionEvidence(evidence);
 
                 // Use a small sample (because it will be printed) and activate the storing
@@ -131,14 +125,11 @@ public class StorageTest {
                 matrixPrettyPrint(algorithm.getSamples());
 
                 // Prepare exact algorithm
-                ClusterPropagation exactAlgorithm = new HuginPropagation(dialog.probNet);
+                ClusterPropagation exactAlgorithm = new HuginPropagation(probNet);
                 exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
                 exactAlgorithm.compilePriorPotentials();
                 exactAlgorithm.setPreResolutionEvidence(evidence);
                 HashMap<Variable,TablePotential> exactPosteriorValues = exactAlgorithm.getPosteriorValues();
-
-                // Writing
-                new XlsxWrite(dialog, algorithm, exactPosteriorValues, "null");
 
             }
 
