@@ -1,5 +1,7 @@
 package org.openmarkov.stochasticPropagationOutput;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -26,6 +28,8 @@ import java.util.List;
  */
 class XlsxWrite {
 
+    protected Logger logger; // The log
+
     /**
      * The constructor is the act of writing. You don't need to assign it to a variable.
      * @param
@@ -38,6 +42,8 @@ class XlsxWrite {
      */
     XlsxWrite(StochasticPropagationOutputFrame dialog, StochasticPropagation algorithm,
               HashMap<Variable, TablePotential> exactPosteriorValues, String fileName) {
+
+        this.logger = LogManager.getLogger(XlsxWrite.class.getName());
 
         /*"********
          * Colors *
@@ -74,6 +80,7 @@ class XlsxWrite {
             }
 
         } catch(NullPointerException e) { // Case of empty database and no database
+            logger.error("No samples found to write");
             JOptionPane.showMessageDialog(dialog,
                     dialog.stringDatabase.getString("Errors.NoDatabase"),
                     dialog.stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
@@ -97,6 +104,7 @@ class XlsxWrite {
 
         // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        logger.info("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
         System.out.println("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"***********************
@@ -187,6 +195,7 @@ class XlsxWrite {
 
         // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        logger.info("Workbook basics: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
         System.out.println("Workbook basics: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"******************
@@ -210,7 +219,7 @@ class XlsxWrite {
 
         /* Sample's rows */
         int rowNum;
-        // TODO Either limit samples printing or make parallel
+        // TODO Either limit samples printing or make parallel if there is a need of speed
         for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
 
             Row sampleRow = samples.createRow(rowNum);
@@ -236,6 +245,7 @@ class XlsxWrite {
         }
         // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        logger.info("Samples: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
         System.out.println("Samples: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"************************
@@ -465,6 +475,7 @@ class XlsxWrite {
 
         // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        logger.info("General stats: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
         System.out.println("General stats: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
         /*"*****************
@@ -482,10 +493,13 @@ class XlsxWrite {
         // Time measuring for this phase
         // Time measuring for this phase
         dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
+        logger.info("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
         System.out.println("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
-        System.out.println(dialog.stringDatabase.getString("Conclusion") + fileName);
-        JOptionPane.showMessageDialog(dialog, dialog.stringDatabase.getString("Conclusion") + fileName);
+        String conclusion = dialog.stringDatabase.getString("Conclusion") + fileName;
+        logger.info(conclusion);
+        System.out.println(conclusion);
+        JOptionPane.showMessageDialog(dialog, conclusion);
     }
 
     /*
