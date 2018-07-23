@@ -173,7 +173,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                 algorithm = new LikelihoodWeighting(probNet);
             } else if (algorithmName.equals(stringDatabase.getString("Algorithms.LogicSampling"))) {
                 algorithm = new LogicSampling(probNet);
-            } else {
+            } else { // Never happens
                 JOptionPane.showMessageDialog(this,
                         stringDatabase.getString("Errors.NoAlgorithm"),
 						stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
