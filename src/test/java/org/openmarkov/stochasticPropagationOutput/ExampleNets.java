@@ -134,7 +134,7 @@ class ExampleNets {
         // it downwards then backwards.
 
         // As an example, the states assigned to the bcd potential are in the following order:
-        // States (b,c,d) -> 	+b+c+d, +b+c-d, +b-c+d, +b-c-d, -b+c+d, -b+c-d, -b-c+d, -b-c-d
+        // States (b,c,d) -> 	-b-c-d, -b-c+d, -b+c-d, -b+c+d, +b-c-d, +b-c+d, +b+c-d, +b+c+d
         bcdPotential.values = new double[] {0.4, 0.6, 0.3, 0.7, 0.99, 0.01, 0.9, 0.1 };
         testNet.addPotential(bcdPotential);
         // C -> E
