@@ -7,13 +7,18 @@
     </StochasticPropagationOutput>
 
     <Dialog>
+        <Algorithms value = "Stochastic algorithm"/>
         <NSamples value="Nº of samples"/>
         <PrintXlsx value="Export to a .xlsx file"/>
     </Dialog>
 
+    <SaveDialog>
+        <Title value = "Save samples"/>
+    </SaveDialog>
+
     <Algorithms>
-        <LikelihoodWeighting value="Likelihood Weighting"/>
-        <LogicSampling value="Logic Sampling"/>
+        <LogicSampling value="Logic sampling"/>
+        <LikelihoodWeighting value="Likelihood weighting"/>
         <Hugin value="Clustering"/>
     </Algorithms>
 
@@ -45,8 +50,14 @@
     </RowTitles>
 
     <NonSampled value="Non sampled"/>
-    <Conclusion value="An spreadsheet with sampling data has been saved at"/>
+    <ConclusionTitle value = "Samples saved"/>
+    <Conclusion value="A spreadsheet containing the samples has been stored at: "/>
 
+
+    <Warnings>
+        <OverwriteTitle value = "Existing file"/>
+        <Overwrite value = "That file already exists, overwrite?"/>
+    </Warnings>
 
     <Errors>
         <OutputError value="Error while exporting."/>

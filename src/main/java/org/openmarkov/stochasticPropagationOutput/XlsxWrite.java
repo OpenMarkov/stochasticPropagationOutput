@@ -496,10 +496,11 @@ class XlsxWrite {
         logger.info("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
         System.out.println("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
 
-        String conclusion = dialog.stringDatabase.getString("Conclusion") + fileName;
+        String conclusion = dialog.stringDatabase.getString("Conclusion") + "\n" + fileName;
         logger.info(conclusion);
         System.out.println(conclusion);
-        JOptionPane.showMessageDialog(dialog, conclusion);
+        JOptionPane.showMessageDialog(dialog, conclusion,
+                dialog.stringDatabase.getString("ConclusionTitle"), JOptionPane.DEFAULT_OPTION);
     }
 
     /*

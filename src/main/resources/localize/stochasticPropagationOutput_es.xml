@@ -7,13 +7,18 @@
     </StochasticPropagationOutput>
 
     <Dialog>
+        <Algorithms value = "Algoritmo estocástico"/>
         <NSamples value="Nº de muestras"/>
         <PrintXlsx value="Exportar a un archivo .xlsx"/>
     </Dialog>
 
+    <SaveDialog>
+        <Title value = "Guardar muestras"/>
+    </SaveDialog>
+
     <Algorithms>
-        <LikelihoodWeighting value="Ponderación por verosimilitud"/>
         <LogicSampling value="Muestreo lógico"/>
+        <LikelihoodWeighting value="Ponderación por verosimilitud"/>
         <Hugin value="Agrupamiento"/>
     </Algorithms>
 
@@ -45,8 +50,13 @@
     </RowTitles>
 
     <NonSampled value="No muestreado"/>
-    <Conclusion value="Se ha guardado una hoja de cálculo con los datos del muestreo en"/>
+    <ConclusionTitle value = "Muestras guardados"/>
+    <Conclusion value="Se ha guardado una hoja de cálculo con las muestras en: "/>
 
+    <Warnings>
+        <OverwriteTitle value = "Archivo ya existente"/>
+        <Overwrite value = "El archivo ya existe, ¿desea sobreescribirlo?"/>
+    </Warnings>
 
     <Errors>
         <OutputError value="Error al exportar."/>

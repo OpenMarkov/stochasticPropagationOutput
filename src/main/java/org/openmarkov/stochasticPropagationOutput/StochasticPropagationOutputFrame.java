@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.*;
 
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.gui.configuration.OpenMarkovPreferences;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.localize.StringDatabase;
@@ -110,8 +111,14 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         // Algorithm buttons
         algorithms = new ButtonGroup(); // The round checkboxes that allow only one option enabled.
         JPanel algorithmsPanel = new JPanel();
-        algorithmsPanel.setBorder(BorderFactory.createTitledBorder("Stochastic algorithm"));
+        algorithmsPanel.setBorder(BorderFactory.createTitledBorder(stringDatabase.getString("Dialog.Algorithms")));
         algorithmsPanel.setLayout(new GridLayout(2, 1, 1, 1));
+
+
+        JRadioButton logicSampling = new JRadioButton(stringDatabase.getString("Algorithms.LogicSampling"));
+        logicSampling.setActionCommand(stringDatabase.getString("Algorithms.LogicSampling"));
+        algorithms.add(logicSampling);
+        algorithmsPanel.add(logicSampling);
 
         JRadioButton likelihoodWeighting = new JRadioButton(stringDatabase.
                 getString("Algorithms.LikelihoodWeighting"));
@@ -119,10 +126,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         algorithms.add(likelihoodWeighting);
         algorithmsPanel.add(likelihoodWeighting);
 
-        JRadioButton logicSampling = new JRadioButton(stringDatabase.getString("Algorithms.LogicSampling"));
-        logicSampling.setActionCommand(stringDatabase.getString("Algorithms.LogicSampling"));
-        algorithms.add(logicSampling);
-        algorithmsPanel.add(logicSampling);
+
 
         constraints.gridx = 0;
         constraints.gridy = 0;
@@ -241,8 +245,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             public void approveSelection(){
                 File f = getSelectedFile();
                 if(f.exists() && getDialogType() == SAVE_DIALOG){
-                    int result = JOptionPane.showConfirmDialog(this,"The file exists, overwrite?",
-                            "Existing file",JOptionPane.YES_NO_CANCEL_OPTION);
+                    int result = JOptionPane.showConfirmDialog(this, stringDatabase.getString("Warnings.Overwrite"),
+                            stringDatabase.getString("Warnings.OverwriteTitle"),JOptionPane.YES_NO_CANCEL_OPTION);
                     switch(result){
                         case JOptionPane.YES_OPTION:
                             super.approveSelection();
@@ -260,9 +264,14 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             }
         };
 
-        // Choose the save file
-        fileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " "
+        // Choose where to save the file
+
+        fileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " - "
                 + algorithmName + ".xlsx"));
+        File lastDirectory = new File(OpenMarkovPreferences
+                .get(OpenMarkovPreferences.LAST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
+        fileChooser.setCurrentDirectory(lastDirectory);
+        fileChooser.setDialogTitle(stringDatabase.getString("SaveDialog.Title"));
         int optionChosen = fileChooser.showSaveDialog(this);
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
             fileName = fileChooser.getSelectedFile().getAbsolutePath();
