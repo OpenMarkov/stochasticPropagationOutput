@@ -239,8 +239,11 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         String fileName;
 
         /* Save dialog */
-        JFileChooser fileChooser = new JFileChooser(){
-            // Ask for overwrite confirmation
+        File lastDirectoryUsed = new File(OpenMarkovPreferences
+                .get(OpenMarkovPreferences.LAST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
+
+        JFileChooser fileChooser = new JFileChooser(lastDirectoryUsed){ // Set starting directory
+            // Modify the fileChooser class on creation to ask for overwrite confirmation
             @Override
             public void approveSelection(){
                 File f = getSelectedFile();
@@ -268,9 +271,6 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
 
         fileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " - "
                 + algorithmName + ".xlsx"));
-        File lastDirectory = new File(OpenMarkovPreferences
-                .get(OpenMarkovPreferences.LAST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
-        fileChooser.setCurrentDirectory(lastDirectory);
         fileChooser.setDialogTitle(stringDatabase.getString("SaveDialog.Title"));
         int optionChosen = fileChooser.showSaveDialog(this);
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
@@ -280,7 +280,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             }
             dispose(); // Closes the dialog
         } else {
-            return; // If x button or cancel, close only save dialog
+            return; // If x button or cancel, close dialog and don't do anything more.
         }
         // Write to xlsx
         new XlsxWrite(this, algorithm, exactPosteriorValues, fileName);
