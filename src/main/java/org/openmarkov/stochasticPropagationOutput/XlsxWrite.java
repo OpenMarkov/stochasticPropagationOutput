@@ -26,9 +26,32 @@ import java.util.List;
  *
  * @author iagoparis
  */
-class XlsxWrite {
+class XlsxWrite implements Runnable {
 
     protected Logger logger; // The log
+
+    /*"********
+     * Colors *
+     **********/
+
+    // Colors for the headers of variables
+    final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
+    final Color FINDING_NODE_COLOR = Color.GRAY;
+
+    // Colors for the table headers
+    final Color HEADER_COLOR = new Color(251, 210, 153);
+    final Color HEADER_COLOR_2 = new Color(255, 220, 180);
+
+    final Color INCOMPATIBLE_SAMPLE = new Color(255, 120, 120);
+    final Color COMPATIBLE_SAMPLE = new Color(120, 255, 120);
+
+
+    private StochasticPropagationOutputFrame dialog;
+    private StochasticPropagation algorithm;
+    private HashMap<Variable, TablePotential> exactPosteriorValues;
+    private String fileName;
+    private long startTime, elapsedMS;
+
 
     /**
      * The constructor is the act of writing. You don't need to assign it to a variable.
@@ -44,30 +67,22 @@ class XlsxWrite {
               HashMap<Variable, TablePotential> exactPosteriorValues, String fileName) {
 
         this.logger = LogManager.getLogger(XlsxWrite.class.getName());
+        this.dialog = dialog;
+        this.algorithm = algorithm;
+        this.exactPosteriorValues = exactPosteriorValues;
+        this.fileName = fileName;
 
-        /*"********
-         * Colors *
-         **********/
+    }
 
-        // Colors for the headers of variables
-        final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
-        final Color FINDING_NODE_COLOR = Color.GRAY;
+    public void run() {
 
-        // Colors for the table headers
-        final Color HEADER_COLOR = new Color(251, 210, 153);
-        final Color HEADER_COLOR_2 = new Color(255, 220, 180);
-
-        final Color INCOMPATIBLE_SAMPLE = new Color(255,120,120);
-        final Color COMPATIBLE_SAMPLE = new Color(120,255,120);
-
-
-        dialog.startTime = System.nanoTime();
+        startTime = System.nanoTime();
 
         /*"*********************************
          * Getting data from the algorithm *
          ***********************************/
 
-        // Posterior values, get them from memory instead of propagating again since this method is called write,
+        // Posterior values, get them from memory instead of propagating again. Since this method is called write,
         // it should only write.
         HashMap<Variable, TablePotential> results = algorithm.getLastPosteriorValues();
 
@@ -79,7 +94,7 @@ class XlsxWrite {
                 throw new NullPointerException();
             }
 
-        } catch(NullPointerException e) { // Case of empty database and no database
+        } catch (NullPointerException e) { // Case of empty database and no database
             logger.error("No samples found to write");
             JOptionPane.showMessageDialog(dialog,
                     dialog.stringDatabase.getString("Errors.NoDatabase"),
@@ -103,9 +118,9 @@ class XlsxWrite {
         List<Variable> evidenceVariables = evidence.getVariables();
 
         // Time measuring for this phase
-        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        logger.info("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
-        System.out.println("Data retrieved from the algorithm: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
+        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        logger.info("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
+        System.out.println("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"***********************
          * Creating the workbook *
@@ -194,9 +209,9 @@ class XlsxWrite {
         smartFewDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.##"));
 
         // Time measuring for this phase
-        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        logger.info("Workbook basics: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
-        System.out.println("Workbook basics: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
+        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        logger.info("Workbook styles created: " + Long.toString(elapsedMS) + " ms elapsed");
+        System.out.println("Workbook styles created: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"******************
          * Sheet of samples *
@@ -217,36 +232,62 @@ class XlsxWrite {
             titlesRow.getCell(colNum).setCellStyle(topTable);
         }
 
-        /* Sample's rows */
-        int rowNum;
-        // TODO Either limit samples printing or make parallel if there is a need of speed
-        for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
-
-            Row sampleRow = samples.createRow(rowNum);
-            sampleRow.createCell(0).setCellValue(rowNum);
-            for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) { // Sampled states
-                sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
-            }
-
-            double weight = sampleStorage[rowNum - 1][sampledVariables.size()];
-
-            for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) {
-                if (weight == 0) {
-                    sampleRow.getCell(colNum).setCellStyle(incompatibleSample);
-                } else {
-                    sampleRow.getCell(colNum).setCellStyle(compatibleSample);
-                }
-            }
-        }
-
         // Auto-size columns of first sheet
         for (int colNum = 0; colNum < sampledVariables.size() + 2; colNum++) {
             samples.autoSizeColumn(colNum);
         }
-        // Time measuring for this phase
-        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        logger.info("Samples: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
-        System.out.println("Samples: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
+
+        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        logger.info("Header of samples sheet: " + Long.toString(elapsedMS) + " ms elapsed");
+        System.out.println("Header of samples sheet: " + Long.toString(elapsedMS) + " ms elapsed");
+
+        /* Sample's rows */
+        int rowNum;
+
+        // Use colors only in LogicSampling when printing a small number of samples as they are computationally expensive.
+        if (dialog.algorithmName.equals(dialog.stringDatabase.getString("Algorithms.LogicSampling")) &&
+            algorithm.getSampleSize() < 100001) {
+
+            // Sample's loop for LogicSampling with small sample size.
+            for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
+
+                Row sampleRow = samples.createRow(rowNum);
+                sampleRow.createCell(0).setCellValue(rowNum);
+                for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) { // Sampled states
+                    sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
+                }
+
+
+                    double weight = sampleStorage[rowNum - 1][sampledVariables.size()];
+
+                    for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) {
+                        if (weight == 0) {
+                            sampleRow.getCell(colNum).setCellStyle(incompatibleSample);
+                        } else {
+                            sampleRow.getCell(colNum).setCellStyle(compatibleSample);
+                        }
+                    }
+
+            }
+
+        } else {
+
+            // Sample's loop for other cases
+            for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
+
+                Row sampleRow = samples.createRow(rowNum);
+                sampleRow.createCell(0).setCellValue(rowNum);
+                for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) { // Sampled states
+                    sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
+                }
+            }
+        }
+
+
+
+        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        logger.info("Sample rows created: " + Long.toString(elapsedMS) + " ms elapsed");
+        System.out.println("Sample rows created: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"************************
          * Sheet of general stats *
@@ -474,9 +515,9 @@ class XlsxWrite {
         }
 
         // Time measuring for this phase
-        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        logger.info("General stats: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
-        System.out.println("General stats: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
+        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        logger.info("General stats added: " + Long.toString(elapsedMS ) + " ms elapsed");
+        System.out.println("General stats added: " + Long.toString(elapsedMS ) + " ms elapsed");
 
         /*"*****************
          * Output the file *
@@ -491,10 +532,9 @@ class XlsxWrite {
         }
 
         // Time measuring for this phase
-        // Time measuring for this phase
-        dialog.elapsedMS = (System.nanoTime() - dialog.startTime)/1000000;
-        logger.info("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
-        System.out.println("Writing done: " + Long.toString(dialog.elapsedMS) + " ms elapsed");
+        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        logger.info("Writing done: " + Long.toString(elapsedMS) + " ms elapsed");
+        System.out.println("Writing done: " + Long.toString(elapsedMS) + " ms elapsed");
 
         String conclusion = dialog.stringDatabase.getString("Conclusion") + "\n" + fileName;
         logger.info(conclusion);

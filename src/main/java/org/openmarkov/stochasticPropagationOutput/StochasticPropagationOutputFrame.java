@@ -43,7 +43,6 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     private EvidenceCase preResolutionEvidence;
     private EvidenceCase postResolutionEvidence;
     String algorithmName;
-    long startTime, elapsedMS;
 
     // Gui components
     private ButtonGroup algorithms;
@@ -283,9 +282,15 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             return; // If x button or cancel, close dialog and don't do anything more.
         }
         // Write to xlsx
-        new XlsxWrite(this, algorithm, exactPosteriorValues, fileName);
+        Thread writingThread = new Thread(new XlsxWrite(this, algorithm, exactPosteriorValues, fileName));
+        writingThread.start();
+
+
 
     } // end of actionPerformed
+
+
+
 
     // Given a file name. Deletes the (4-1) characters after and last dot (usually the format)
     private String formatCleaner(String name) {
