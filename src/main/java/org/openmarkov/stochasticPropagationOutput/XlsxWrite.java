@@ -254,40 +254,18 @@ class XlsxWrite implements Runnable {
         /* Sample's rows */
         int rowNum;
 
-        // Use colors only in LogicSampling when printing a small number of samples as they are computationally expensive.
-        if (algorithm.getSampleSize() < 100001) {
+        // Sample's loop for LogicSampling with small sample size.
+        for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
 
-            // Sample's loop for LogicSampling with small sample size.
-            for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
-
-                Row sampleRow = samples.createRow(rowNum);
-                sampleRow.createCell(0).setCellValue(rowNum);
-                for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) { // Sampled states
-                    sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
-                }
-
-
-                    double weight = sampleStorage[rowNum - 1][sampledVariables.size()];
-
-                    for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) {
-                        if (weight == 0) {
-                            sampleRow.getCell(colNum).setCellStyle(incompatibleSample);
-                        } else {
-                            sampleRow.getCell(colNum).setCellStyle(compatibleSample);
-                        }
-                    }
-
-            }
-
-        } else {
-
-            // Sample's loop for other cases
-            for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
-
-                Row sampleRow = samples.createRow(rowNum);
-                sampleRow.createCell(0).setCellValue(rowNum);
-                for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) { // Sampled states
-                    sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
+            Row sampleRow = samples.createRow(rowNum);
+            sampleRow.createCell(0).setCellValue(rowNum);
+            double weight = sampleStorage[rowNum - 1][sampledVariables.size()];
+            for (int colNum = 1; colNum < sampledVariables.size() + 2; colNum++) { // Sampled states
+                sampleRow.createCell(colNum).setCellValue(sampleStorage[rowNum - 1][colNum - 1]);
+                if (weight == 0) {
+                    sampleRow.getCell(colNum).setCellStyle(incompatibleSample);
+                } else {
+                    sampleRow.getCell(colNum).setCellStyle(compatibleSample);
                 }
             }
         }
