@@ -22,7 +22,8 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Writes the result of propagating a stochastic algorithm to a xlsx file.
+ * Writes the result of propagating a stochastic algorithm to a xlsx file when clicked from the stochastic
+ * propagation output dialog. It is parallel.
  *
  * @author iagoparis
  */
@@ -35,32 +36,30 @@ class XlsxWrite implements Runnable {
      **********/
 
     // Colors for the headers of variables
-    final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
-    final Color FINDING_NODE_COLOR = Color.GRAY;
+    private final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
+    private final Color FINDING_NODE_COLOR = Color.GRAY;
 
     // Colors for the table headers
-    final Color HEADER_COLOR = new Color(251, 210, 153);
-    final Color HEADER_COLOR_2 = new Color(255, 220, 180);
+    private final Color HEADER_COLOR = new Color(251, 210, 153);
+    private final Color HEADER_COLOR_2 = new Color(255, 220, 180);
 
-    final Color INCOMPATIBLE_SAMPLE = new Color(255, 120, 120);
-    final Color COMPATIBLE_SAMPLE = new Color(120, 255, 120);
+    private final Color INCOMPATIBLE_SAMPLE = new Color(255, 120, 120);
+    private final Color COMPATIBLE_SAMPLE = new Color(120, 255, 120);
 
 
     private StochasticPropagationOutputFrame dialog;
     private StochasticPropagation algorithm;
     private HashMap<Variable, TablePotential> exactPosteriorValues;
     private String fileName;
-    private long startTime, elapsedMS;
 
 
     /**
-     * The constructor is the act of writing. You don't need to assign it to a variable.
-     * @param
+     * Creates the class with these data:
      * @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
  *               - A probNet and
  *               - A stringDatabase for localization
      * @param algorithm the StochasticPropagationAlgorithm which comes from imports.
-     * @param exactPosteriorValues the posteriorValues of an exact algorithm.
+     * @param exactPosteriorValues the posteriorValues of an exact algorithm to compare.
      * @param fileName
      */
     XlsxWrite(StochasticPropagationOutputFrame dialog, StochasticPropagation algorithm,
@@ -74,9 +73,20 @@ class XlsxWrite implements Runnable {
 
     }
 
+    /**
+     * The act of writing. Creates the xlsx programatically and writes it to a file in the last folder used.
+     * Uses apache.poi.
+     */
+
+    /* The bulk of the computing time is dedicated to writing samples (to the workbook object) and writing the workbook
+     * to a file. If more speed is needed:
+     * - Begin the process when the button is clicked instead of when the save destination is chosen. The workbook
+     *   creation will be done while the user chooses the save destination.
+     * - A limit on printed samples could be suggested in the GUI
+     */
     public void run() {
 
-        startTime = System.nanoTime();
+        long startTime = System.nanoTime();
 
         /*"*********************************
          * Getting data from the algorithm *
@@ -118,7 +128,7 @@ class XlsxWrite implements Runnable {
         List<Variable> evidenceVariables = evidence.getVariables();
 
         // Time measuring for this phase
-        elapsedMS = (System.nanoTime() - startTime)/1000000;
+        long elapsedMS = (System.nanoTime() - startTime) / 1000000;
         logger.info("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
 
@@ -245,8 +255,7 @@ class XlsxWrite implements Runnable {
         int rowNum;
 
         // Use colors only in LogicSampling when printing a small number of samples as they are computationally expensive.
-        if (dialog.algorithmName.equals(dialog.stringDatabase.getString("Algorithms.LogicSampling")) &&
-            algorithm.getSampleSize() < 100001) {
+        if (algorithm.getSampleSize() < 100001) {
 
             // Sample's loop for LogicSampling with small sample size.
             for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
@@ -516,8 +525,8 @@ class XlsxWrite implements Runnable {
 
         // Time measuring for this phase
         elapsedMS = (System.nanoTime() - startTime)/1000000;
-        logger.info("General stats added: " + Long.toString(elapsedMS ) + " ms elapsed");
-        System.out.println("General stats added: " + Long.toString(elapsedMS ) + " ms elapsed");
+        logger.info("General stats added: " + Long.toString(elapsedMS) + " ms elapsed");
+        System.out.println("General stats added: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"*****************
          * Output the file *
