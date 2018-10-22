@@ -58,15 +58,49 @@
         <Overwrite value = "El archivo ya existe, ¿desea sobreescribirlo?"/>
     </Warnings>
 
-    <Errors>
-        <OutputError value="Error al exportar."/>
-        <NoNet value="Tienes que abrir una red para poder exportar."/>
-        <ZeroNet value="No se puede exportar de una red de cero nodos"/>
-        <InvalidNet value="Red no válida. Los algoritmos solo funcionan sobre redes bayesianas."/>
-        <WrongSamples value="Número de muestras inválido."/>
-        <InvalidEvidence value="La evidencia no es compatible con la red."/>
-        <NoDatabase value="No existe base de datos de muestras."/>
-        <NoAlgorithm value="Algoritmo no encontrado."/>
-    </Errors>
+    <Exception>
+        <!-- StochasticPropagationOutputFrame class-->
+        <InvalidNetType>
+            <title value="Tipo de red no válido"/>
+            <message value="Los algoritmos solo funcionan con redes bayesianas."/>
+        </InvalidNetType>
+        <EmptyNet>
+            <title value="Red vacía"/>
+            <message value="Es imposible obtener datos de una red sin nodos"/>
+        </EmptyNet>
+        <NoNet>
+            <title value="No se encuentra la red"/>
+            <message value="Debes abrir una red para obtener datos de ella."/>
+        </NoNet>
+        <NoAlgorithm>
+            <title value="No existe algoritmo"/>
+            <message value="El algoritmo seleccionado no está implementado."/>
+        </NoAlgorithm>
+        <InvalidNet>
+            <title value="Red no válida"/>
+            <message value="A esta red no se le puede aplicar propagación estocástica."/>
+        </InvalidNet>
+        <WrongSamples>
+            <title value="Número erróneo de muestras"/>
+            <message value="Solo se admite un número entero y positivo de muestras."/>
+        </WrongSamples>
+        <InvalidEvidence>
+            <title value="Evidencia no válida"/>
+            <message value="No se puede normalizar. Esto puede ocurrir si todas las muestras han sido ponderadas 0.
+             Prueba a aumentar el número de muestras o a eliminar hallazgos de la evidencia."/>
+        </InvalidEvidence>
+
+        <!-- XlsxWriter class-->
+        <NoDatabase>
+            <title value="No hay base de datos"/>
+            <message value="No existe base de datos de muestras."/>
+        </NoDatabase>
+        <Output>
+            <title value="Error de salida"/>
+            <message value="Error escribiendo el archivo."/>
+        </Output>
+
+
+    </Exception>
 
 </properties>

@@ -59,15 +59,50 @@
         <Overwrite value = "That file already exists, overwrite?"/>
     </Warnings>
 
-    <Errors>
-        <OutputError value="Error while exporting."/>
-        <NoNet value="You must open a net to export data from it."/>
-        <ZeroNet value="Impossible to export from a net without nodes"/>
-        <InvalidNet value="Invalid net. The algorithms only work for bayesian nets."/>
-        <WrongSamples value="Invalid number of samples."/>
-        <InvalidEvidence value="The evidence is not compatible with the net."/>
-        <NoDatabase value="There is no database of samples."/>
-        <NoAlgorithm value="Impossible to reach this algorithm."/>
-    </Errors>
+    <!--TODO Translate to spanish-->
+    <Exception>
+        <!-- StochasticPropagationOutputFrame class-->
+        <InvalidNetType>
+            <title value="Invalid net type"/>
+            <message value="Invalid net type. The algorithms only work for bayesian nets."/>
+        </InvalidNetType>
+        <EmptyNet>
+            <title value="Empty net"/>
+            <message value="It is impossible to obtain from a net without nodes."/>
+        </EmptyNet>
+        <NoNet>
+            <title value="No net found"/>
+            <message value="You must open a net to obtain data from it."/>
+        </NoNet>
+        <NoAlgorithm>
+            <title value="No algorithm"/>
+            <message value="The algorithm you have selected is not implemented."/>
+        </NoAlgorithm>
+        <InvalidNet>
+            <title value="Invalid net"/>
+            <message value="Stochastic propagation can't be applied to this net."/>
+        </InvalidNet>
+        <WrongSamples>
+            <title value="Wrong number of samples"/>
+            <message value="Only whole positive numbers have sense as a number of samples."/>
+        </WrongSamples>
+        <InvalidEvidence>
+            <title value="Invalid evidence"/>
+            <message value="Normalization can't be done. This might happen if every sample was weighted 0. Try increasing the number of samples or removing some findings."/>
+        </InvalidEvidence>
+
+        <!-- XlsxWriter class-->
+        <NoDatabase>
+            <title value="No database found"/>
+            <message value="There is no database of samples."/>
+        </NoDatabase>
+        <Output>
+            <title value="Output error"/>
+            <message value="Error exporting the results."/>
+        </Output>
+
+
+    </Exception>
+
 
 </properties>
