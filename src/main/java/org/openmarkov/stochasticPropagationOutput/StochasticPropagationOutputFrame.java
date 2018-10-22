@@ -35,7 +35,7 @@ import java.util.HashMap;
 /**
  * Creates the plugin dialog for exporting stochastic propagation data.
  *
- * @author iagoparis
+ * @author iagoparis - spring 2018
  */
 @ToolPlugin(name = "StochasticPropagationOutput", command = "Tools.StochasticPropagationOutput")
 public class StochasticPropagationOutputFrame extends JDialog implements ActionListener {
