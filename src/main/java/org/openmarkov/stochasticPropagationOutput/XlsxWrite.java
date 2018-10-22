@@ -8,9 +8,11 @@ import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
+import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.gui.localize.LocalizedException;
 import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
 
 import javax.swing.*;
@@ -25,7 +27,7 @@ import java.util.List;
  * Writes the result of propagating a stochastic algorithm to a xlsx file when clicked from the stochastic
  * propagation output dialog. It is parallel.
  *
- * @author iagoparis
+ * @author iagoparis - spring 2018
  */
 class XlsxWrite implements Runnable {
 
@@ -106,9 +108,9 @@ class XlsxWrite implements Runnable {
 
         } catch (NullPointerException e) { // Case of empty database and no database
             logger.error("No samples found to write");
-            JOptionPane.showMessageDialog(dialog,
-                    dialog.stringDatabase.getString("Errors.NoDatabase"),
-                    dialog.stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+            LocalizedException NoDatabaseException =
+                    new LocalizedException(new OpenMarkovException("Exception.NoDatabase"), this.dialog);
+            NoDatabaseException.showException();
             return;
         }
 
@@ -516,6 +518,9 @@ class XlsxWrite implements Runnable {
             outputStream.close();
         } catch (IOException e) {
             e.printStackTrace();
+            LocalizedException OutputException =
+                    new LocalizedException(new OpenMarkovException("Exception.Output"), this.dialog);
+            OutputException.showException();
         }
 
         // Time measuring for this phase
