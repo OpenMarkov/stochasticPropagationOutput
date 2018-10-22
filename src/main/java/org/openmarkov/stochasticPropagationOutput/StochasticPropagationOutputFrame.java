@@ -10,11 +10,13 @@ package org.openmarkov.stochasticPropagationOutput;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.*;
 
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.configuration.OpenMarkovPreferences;
+import org.openmarkov.gui.localize.LocalizedException;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.localize.StringDatabase;
@@ -72,21 +74,22 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                     getMainPanelMenuAssistant().getCurrentNetworkPanel().getEditorPanel().getCurrentEvidenceCase();
             // Stop if other than bayesian net
             if (!(probNet.getNetworkType() instanceof BayesianNetworkType)) {
-                JOptionPane.showMessageDialog(this,
-                        stringDatabase.getString("Errors.InvalidNet"),
-                        stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+                LocalizedException InvalidNetTypeException =
+                        new LocalizedException(new OpenMarkovException("Exception.InvalidNetType"), this);
+                InvalidNetTypeException.showException();
                 return;
             }
             // Stop if no nodes in the net
             if (probNet.getNumNodes() == 0) {
-                JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.ZeroNet"),
-						stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
-                return;
+                LocalizedException EmptyNetException =
+                        new LocalizedException(new OpenMarkovException("Exception.EmptyNet"), this);
+                EmptyNetException.showException();
             }
         // Stop if there is no net opened yet
         } catch (NullPointerException e) {
-            JOptionPane.showMessageDialog(this, stringDatabase.getString("Errors.NoNet"),
-					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+            // The string is the token that refers to the string database
+            LocalizedException noNetException = new LocalizedException(new OpenMarkovException("Exception.NoNet"), this);
+            noNetException.showException();
             return;
         }
 
@@ -177,17 +180,17 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             } else if (algorithmName.equals(stringDatabase.getString("Algorithms.LogicSampling"))) {
                 algorithm = new LogicSampling(probNet);
             } else { // Never happens
-                JOptionPane.showMessageDialog(this,
-                        stringDatabase.getString("Errors.NoAlgorithm"),
-						stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+                LocalizedException NoAlgorithmException =
+                        new LocalizedException(new OpenMarkovException("Exception.NoAlgorithm"), this);
+                NoAlgorithmException.showException();
                 return;
             }
             exactAlgorithm = new HuginPropagation(probNet);
 
         } catch (NotEvaluableNetworkException e) {
-            JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.InvalidNet"),
-					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+            LocalizedException InvalidNetException =
+                    new LocalizedException(new OpenMarkovException("Exception.InvalidNet"), this);
+            InvalidNetException.showException();
             return;
         }
 
@@ -211,9 +214,9 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             algorithm.setSampleSize(sampleSize);
 
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.WrongSamples"),
-					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
+            LocalizedException WrongSamplesException =
+                    new LocalizedException(new OpenMarkovException("Exception.WrongSamples"), this);
+            WrongSamplesException.showException();
             return;
         }
 
@@ -226,11 +229,11 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             algorithm.getPosteriorValues();
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
-            JOptionPane.showMessageDialog(this,
-                    stringDatabase.getString("Errors.InvalidEvidence"),
-					stringDatabase.getString("ErrorWindow.Title.Label"), JOptionPane.ERROR_MESSAGE);
-            // This error should never happen since it comes from evidence.fuse and bayesian nets doesn't
-            // need evidence to be fused.
+            LocalizedException InvalidEvidenceException =
+                    new LocalizedException(new OpenMarkovException("Exception.InvalidEvidence"), this);
+            InvalidEvidenceException.showException();
+            // This error only happens when a normalization fails (either every value in a potential is 0 or every
+            // sample has been weighted 0.
             return;
         }
 
