@@ -192,6 +192,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                     new LocalizedException(new OpenMarkovException("Exception.InvalidNet"), this);
             InvalidNetException.showException();
             return;
+        } catch (NullPointerException e) { // Node without potential
+            // The e.getMessage retrieves the variable without potential
+            LocalizedException NodeWithoutPotentialException =
+                    new LocalizedException(new OpenMarkovException("Exception.NodeWithoutPotential", e.getMessage()), this);
+            NodeWithoutPotentialException.showException();
+            return;
         }
 
         // Prepare the exact algorithm
