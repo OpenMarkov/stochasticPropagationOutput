@@ -59,7 +59,6 @@
         <Overwrite value = "That file already exists, overwrite?"/>
     </Warnings>
 
-    <!--TODO Translate to spanish-->
     <Exception>
         <!-- StochasticPropagationOutputFrame class-->
         <InvalidNetType>
@@ -82,6 +81,10 @@
             <title value="Invalid net"/>
             <message value="Stochastic propagation can't be applied to this net."/>
         </InvalidNet>
+        <NodeWithoutPotential>
+            <title value = "Node without potential"/>
+            <message value= "The variable %s doesn't have an associated potential"/>
+        </NodeWithoutPotential>
         <WrongSamples>
             <title value="Wrong number of samples"/>
             <message value="Only whole positive numbers have sense as a number of samples."/>

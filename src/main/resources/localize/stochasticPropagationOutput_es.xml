@@ -80,6 +80,10 @@
             <title value="Red no válida"/>
             <message value="A esta red no se le puede aplicar propagación estocástica."/>
         </InvalidNet>
+        <NodeWithoutPotential>
+            <title value = "Nodo sin potencial"/>
+            <message value= "La variable %s no tiene potencial asociado"/>
+        </NodeWithoutPotential>
         <WrongSamples>
             <title value="Número erróneo de muestras"/>
             <message value="Solo se admite un número entero y positivo de muestras."/>
