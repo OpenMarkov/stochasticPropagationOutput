@@ -93,6 +93,11 @@
             <message value="No se puede normalizar. Esto puede ocurrir si todas las muestras han sido ponderadas 0.
              Prueba a aumentar el número de muestras o a eliminar hallazgos de la evidencia."/>
         </InvalidEvidence>
+        <PrePostEvidenceConflict>
+            <title value="Evidencia no válida"/>
+            <message value="Los hallazgos añadidos en el modo edición entran en conflicto con los hallazgos añadidos en
+            el modo inferencia."/>
+        </PrePostEvidenceConflict>
 
         <!-- XlsxWriter class-->
         <NoDatabase>

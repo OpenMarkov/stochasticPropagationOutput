@@ -205,9 +205,20 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         exactAlgorithm.compilePriorPotentials();
 
         // Set the evidence in the algorithms
-        algorithm.setPreResolutionEvidence(preResolutionEvidence);
+        try {
+            algorithm.setPreResolutionEvidence(preResolutionEvidence);
+        } catch (IncompatibleEvidenceException e) {
+            // Do nothing since the implementation of this method for this object don't throw that
+        }
         algorithm.setPostResolutionEvidence(postResolutionEvidence);
-        exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
+        try {
+            exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
+        } catch (IncompatibleEvidenceException e) {
+            LocalizedException prePostEvidenceConflictException =
+                    new LocalizedException(new OpenMarkovException("Exception.PrePostEvidenceConflict"), this);
+            prePostEvidenceConflictException.showException();
+            return;
+        }
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
 
         // Set the sample size from the GUI text field into the stochastic algorithm

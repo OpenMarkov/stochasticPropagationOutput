@@ -93,6 +93,11 @@
             <title value="Invalid evidence"/>
             <message value="Normalization can't be done. This might happen if every sample was weighted 0. Try increasing the number of samples or removing some findings."/>
         </InvalidEvidence>
+        <PrePostEvidenceConflict>
+            <title value="Invalid evidence"/>
+            <message value="Evidence set in the edition mode clashes with evidence set in the inference mode"/>
+        </PrePostEvidenceConflict>
+
 
         <!-- XlsxWriter class-->
         <NoDatabase>
