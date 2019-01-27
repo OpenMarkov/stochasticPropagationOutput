@@ -14,6 +14,8 @@ import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.streaming.SXSSFSheet;
+import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -145,31 +147,31 @@ class XlsxWrite implements Runnable {
          * Creating the workbook *
          *************************/
 
-        XSSFWorkbook workbook = new XSSFWorkbook();
+        SXSSFWorkbook workbook = new SXSSFWorkbook(1000);
 
         /* Styles */
 
         // Styles to convey graphically the weight
 
         // Weight = 0
-        XSSFCellStyle incompatibleSample = workbook.createCellStyle();
+        XSSFCellStyle incompatibleSample = (XSSFCellStyle) workbook.createCellStyle();
         incompatibleSample.setFillForegroundColor(new XSSFColor(INCOMPATIBLE_SAMPLE));
         incompatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
         // Weight = 1
-        XSSFCellStyle compatibleSample = workbook.createCellStyle();
+        XSSFCellStyle compatibleSample = (XSSFCellStyle) workbook.createCellStyle();
         compatibleSample.setFillForegroundColor(new XSSFColor(COMPATIBLE_SAMPLE));
         compatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
 
         /// Font with big emphasis for the next styles
-        XSSFFont bigBoldArial = workbook.createFont();
+        XSSFFont bigBoldArial = (XSSFFont) workbook.createFont();
         bigBoldArial.setFontName("Arial");
         bigBoldArial.setFontHeightInPoints((short) 11);
         bigBoldArial.setBold(true);
 
         // Header of table
-        XSSFCellStyle topTable = workbook.createCellStyle();
+        XSSFCellStyle topTable = (XSSFCellStyle) workbook.createCellStyle();
 
         topTable.setFillForegroundColor(new XSSFColor(HEADER_COLOR));
         topTable.setFillPattern(FillPatternType.SOLID_FOREGROUND);
@@ -177,7 +179,7 @@ class XlsxWrite implements Runnable {
         topTable.setFont(bigBoldArial);
 
         // Header of table centered
-        XSSFCellStyle centeredTopTable = workbook.createCellStyle();
+        XSSFCellStyle centeredTopTable = (XSSFCellStyle) workbook.createCellStyle();
 
         centeredTopTable.setFillForegroundColor(new XSSFColor(HEADER_COLOR_2));
         centeredTopTable.setFillPattern(FillPatternType.SOLID_FOREGROUND);
@@ -186,32 +188,32 @@ class XlsxWrite implements Runnable {
 
 
         /// Font with some emphasis
-        XSSFFont bigArial = workbook.createFont();
+        XSSFFont bigArial = (XSSFFont) workbook.createFont();
         bigArial.setFontName("Arial");
         bigArial.setFontHeightInPoints((short) 10);
         bigArial.setBold(true);
 
         // Chance node
-        XSSFCellStyle chanceNode = workbook.createCellStyle();
+        XSSFCellStyle chanceNode = (XSSFCellStyle) workbook.createCellStyle();
 
         chanceNode.setFillForegroundColor(new XSSFColor(CHANCE_NODE_COLOR));
         chanceNode.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         chanceNode.setFont(bigArial);
 
         // Algorithm name
-        XSSFCellStyle subTopTable = workbook.createCellStyle();
+        XSSFCellStyle subTopTable = (XSSFCellStyle) workbook.createCellStyle();
 
         subTopTable.setFont(bigArial);
 
 
         /// Font with some emphasis and white for contrast
-        XSSFFont bigWhiteArial = workbook.createFont();
+        XSSFFont bigWhiteArial = (XSSFFont) workbook.createFont();
         bigWhiteArial.setFontName("Arial");
         bigWhiteArial.setFontHeightInPoints((short) 11);
         bigWhiteArial.setColor(new XSSFColor(new Color(255, 255, 255)));
 
         // Node with finding
-        XSSFCellStyle findingNode = workbook.createCellStyle();
+        XSSFCellStyle findingNode = (XSSFCellStyle) workbook.createCellStyle();
 
         findingNode.setFillForegroundColor(new XSSFColor(FINDING_NODE_COLOR));
         findingNode.setFillPattern(FillPatternType.SOLID_FOREGROUND);
@@ -220,11 +222,11 @@ class XlsxWrite implements Runnable {
 
 
         // No more than four decimal places
-        XSSFCellStyle smartDecimals = workbook.createCellStyle();
+        XSSFCellStyle smartDecimals = (XSSFCellStyle) workbook.createCellStyle();
         smartDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.0000"));
 
         // No more than two decimal places
-        XSSFCellStyle smartFewDecimals = workbook.createCellStyle();
+        XSSFCellStyle smartFewDecimals = (XSSFCellStyle) workbook.createCellStyle();
         smartFewDecimals.setDataFormat(workbook.createDataFormat().getFormat("0.##"));
 
         // Time measuring for this phase
@@ -235,7 +237,7 @@ class XlsxWrite implements Runnable {
         /*"******************
          * Sheet of samples *
          ********************/
-        XSSFSheet samples = workbook.createSheet(dialog.stringDatabase.getString("SheetNames.Samples"));
+        SXSSFSheet samples = workbook.createSheet(dialog.stringDatabase.getString("SheetNames.Samples"));
 
         /* Title row */
         Row titlesRow = samples.createRow(0);
@@ -253,6 +255,7 @@ class XlsxWrite implements Runnable {
 
         // Auto-size columns of first sheet
         for (int colNum = 0; colNum < sampledVariables.size() + 2; colNum++) {
+            samples.trackAllColumnsForAutoSizing();
             samples.autoSizeColumn(colNum);
         }
 
@@ -263,7 +266,7 @@ class XlsxWrite implements Runnable {
         /* Sample's rows */
         int rowNum;
 
-        // Sample's loop for LogicSampling with small sample size.
+        // Sample's loop
         for (rowNum = 1; rowNum < algorithm.getSampleSize() + 1; rowNum++) {
 
             Row sampleRow = samples.createRow(rowNum);
@@ -289,7 +292,7 @@ class XlsxWrite implements Runnable {
          * Sheet of general stats *
          **************************/
 
-        XSSFSheet generalStats = workbook.createSheet(dialog.stringDatabase.getString("SheetNames.GeneralStats"));
+        SXSSFSheet generalStats = workbook.createSheet(dialog.stringDatabase.getString("SheetNames.GeneralStats"));
 
         /* Rows of algorithm data */
 
@@ -507,6 +510,7 @@ class XlsxWrite implements Runnable {
 
         // Auto-size columns of second sheet (variable column + states columns)
         for (int colNum = 0; colNum <= 1 + maxNStates; colNum++) {
+            generalStats.trackAllColumnsForAutoSizing();
             generalStats.autoSizeColumn(colNum);
         }
 
