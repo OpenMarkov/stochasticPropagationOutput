@@ -71,7 +71,7 @@ class XlsxWrite implements Runnable {
  *               - A stringDatabase for localization
      * @param algorithm the StochasticPropagationAlgorithm which comes from imports.
      * @param exactPosteriorValues the posteriorValues of an exact algorithm to compare.
-     * @param fileName
+     * @param fileName the name of the output file.
      */
     XlsxWrite(StochasticPropagationOutputFrame dialog, StochasticPropagation algorithm,
               HashMap<Variable, TablePotential> exactPosteriorValues, String fileName) {
