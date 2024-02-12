@@ -155,12 +155,12 @@ class XlsxWrite implements Runnable {
 
         // Weight = 0
         XSSFCellStyle incompatibleSample = (XSSFCellStyle) workbook.createCellStyle();
-        incompatibleSample.setFillForegroundColor(new XSSFColor(INCOMPATIBLE_SAMPLE));
+        incompatibleSample.setFillForegroundColor(new XSSFColor(INCOMPATIBLE_SAMPLE, null));
         incompatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
         // Weight = 1
         XSSFCellStyle compatibleSample = (XSSFCellStyle) workbook.createCellStyle();
-        compatibleSample.setFillForegroundColor(new XSSFColor(COMPATIBLE_SAMPLE));
+        compatibleSample.setFillForegroundColor(new XSSFColor(COMPATIBLE_SAMPLE, null));
         compatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
 
@@ -173,7 +173,7 @@ class XlsxWrite implements Runnable {
         // Header of table
         XSSFCellStyle topTable = (XSSFCellStyle) workbook.createCellStyle();
 
-        topTable.setFillForegroundColor(new XSSFColor(HEADER_COLOR));
+        topTable.setFillForegroundColor(new XSSFColor(HEADER_COLOR, null));
         topTable.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         topTable.setAlignment(HorizontalAlignment.LEFT);
         topTable.setFont(bigBoldArial);
@@ -181,7 +181,7 @@ class XlsxWrite implements Runnable {
         // Header of table centered
         XSSFCellStyle centeredTopTable = (XSSFCellStyle) workbook.createCellStyle();
 
-        centeredTopTable.setFillForegroundColor(new XSSFColor(HEADER_COLOR_2));
+        centeredTopTable.setFillForegroundColor(new XSSFColor(HEADER_COLOR_2, null));
         centeredTopTable.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         centeredTopTable.setAlignment(HorizontalAlignment.CENTER);
         centeredTopTable.setFont(bigBoldArial);
@@ -196,7 +196,7 @@ class XlsxWrite implements Runnable {
         // Chance node
         XSSFCellStyle chanceNode = (XSSFCellStyle) workbook.createCellStyle();
 
-        chanceNode.setFillForegroundColor(new XSSFColor(CHANCE_NODE_COLOR));
+        chanceNode.setFillForegroundColor(new XSSFColor(CHANCE_NODE_COLOR, null));
         chanceNode.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         chanceNode.setFont(bigArial);
 
@@ -210,12 +210,12 @@ class XlsxWrite implements Runnable {
         XSSFFont bigWhiteArial = (XSSFFont) workbook.createFont();
         bigWhiteArial.setFontName("Arial");
         bigWhiteArial.setFontHeightInPoints((short) 11);
-        bigWhiteArial.setColor(new XSSFColor(new Color(255, 255, 255)));
+        bigWhiteArial.setColor(new XSSFColor(new Color(255, 255, 255), null));
 
         // Node with finding
         XSSFCellStyle findingNode = (XSSFCellStyle) workbook.createCellStyle();
 
-        findingNode.setFillForegroundColor(new XSSFColor(FINDING_NODE_COLOR));
+        findingNode.setFillForegroundColor(new XSSFColor(FINDING_NODE_COLOR, null));
         findingNode.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         findingNode.setFont(bigWhiteArial);
 

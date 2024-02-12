@@ -1,7 +1,9 @@
 package org.openmarkov.stochasticPropagationOutput;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
@@ -33,7 +35,7 @@ public class StorageTest {
      * Sets a five-node net as default, a max error for stochastic deviation.
      * Create a dummy dialog to anchor the xlsx writer.
      */
-    @Before
+    @BeforeAll
     public void setUp() throws NodeNotFoundException {
         maxError = 2E-2;
         probNet = ExampleNets.bigNet();
