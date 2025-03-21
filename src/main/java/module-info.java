@@ -8,6 +8,8 @@ module org.openmarkov.stochasticpropagationoutput {
 	requires org.apache.poi.ooxml;
 	requires org.openmarkov.inference.likelihoodweighting;
 	
+	exports org.openmarkov.stochasticPropagationOutput;
+	
 	provides org.openmarkov.gui.localize.spi.LocalizeResourcesProvider with org.openmarkov.stochasticPropagationOutput.localize.StochasticPropagationOutputResourceBundleProvider;
 	
 	/*

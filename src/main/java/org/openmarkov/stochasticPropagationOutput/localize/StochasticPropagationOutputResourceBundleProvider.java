@@ -33,5 +33,9 @@ public class StochasticPropagationOutputResourceBundleProvider implements Locali
 	public URL auxGetResource(String infix) {
 		return this.getClass().getResource(infix);
 	}
-
+	
+	@Override public Class<? extends LocalizeResourcesProvider> auxClass() {
+		return StochasticPropagationOutputResourceBundleProvider.class;
+	}
+	
 }
