@@ -1,5 +1,4 @@
 module org.openmarkov.stochasticpropagationoutput {
-	requires java.desktop;
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;
 	requires org.openmarkov.inference.huginpropagation;	
@@ -7,8 +6,11 @@ module org.openmarkov.stochasticpropagationoutput {
 	requires org.apache.poi.poi;
 	requires org.apache.poi.ooxml;
 	requires org.openmarkov.inference.likelihoodweighting;
-	
-	exports org.openmarkov.stochasticPropagationOutput;
+	requires org.jetbrains.annotations;
+    requires java.desktop;
+    
+    exports org.openmarkov.stochasticPropagationOutput;
+	exports org.openmarkov.stochasticPropagationOutput.localize;
 	
 	provides org.openmarkov.gui.localize.spi.LocalizeResourcesProvider with org.openmarkov.stochasticPropagationOutput.localize.StochasticPropagationOutputResourceBundleProvider;
 	
