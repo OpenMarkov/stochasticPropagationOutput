@@ -8,6 +8,7 @@ module org.openmarkov.stochasticpropagationoutput {
 	requires org.openmarkov.inference.likelihoodweighting;
 	requires org.jetbrains.annotations;
     requires java.desktop;
+    requires org.openmarkov.annotation_processing;
     
     exports org.openmarkov.stochasticPropagationOutput;
 	exports org.openmarkov.stochasticPropagationOutput.localize;
