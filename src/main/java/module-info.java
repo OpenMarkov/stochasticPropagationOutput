@@ -1,14 +1,13 @@
 module org.openmarkov.stochasticpropagationoutput {
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;
-	requires org.openmarkov.inference.huginpropagation;	
 	requires org.apache.logging.log4j;
 	requires org.apache.poi.poi;
 	requires org.apache.poi.ooxml;
-	requires org.openmarkov.inference.likelihoodweighting;
 	requires org.jetbrains.annotations;
     requires java.desktop;
     requires org.openmarkov.annotation_processing;
+    requires org.openmarkov.inference;
     
     exports org.openmarkov.stochasticPropagationOutput;
 	exports org.openmarkov.stochasticPropagationOutput.localize;

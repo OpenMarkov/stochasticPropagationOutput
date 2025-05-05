@@ -8,14 +8,12 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.gui.localize.StringDatabase;
-import org.openmarkov.inference.huginPropagation.ClusterPropagation;
-import org.openmarkov.inference.huginPropagation.HuginPropagation;
-import org.openmarkov.inference.likelihoodWeighting.LikelihoodWeighting;
-import org.openmarkov.inference.likelihoodWeighting.LogicSampling;
-import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
+import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation;
+import org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.LikelihoodWeighting;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.LogicSampling;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
 
-import javax.swing.*;
 import java.util.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)

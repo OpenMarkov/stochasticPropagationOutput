@@ -20,9 +20,11 @@ import org.openmarkov.gui.localize.LocalizedException;
 import org.openmarkov.gui.plugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.localize.StringDatabase;
-import org.openmarkov.inference.huginPropagation.ClusterPropagation;
-import org.openmarkov.inference.huginPropagation.HuginPropagation;
-import org.openmarkov.inference.likelihoodWeighting.*;
+import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation;
+import org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.LikelihoodWeighting;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.LogicSampling;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
 
 import javax.swing.*;
 import javax.swing.border.Border;

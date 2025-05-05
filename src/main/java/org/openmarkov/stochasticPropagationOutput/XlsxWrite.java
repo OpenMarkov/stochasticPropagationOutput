@@ -22,11 +22,10 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.localize.LocalizedException;
-import org.openmarkov.inference.likelihoodWeighting.StochasticPropagation;
+import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
