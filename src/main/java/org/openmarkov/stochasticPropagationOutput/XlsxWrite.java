@@ -21,7 +21,7 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.gui.localize.LocalizedException;
+import org.openmarkov.core.localize.LocalizedException;
 import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
 
 import javax.swing.*;

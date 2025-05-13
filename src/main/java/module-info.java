@@ -12,7 +12,7 @@ module org.openmarkov.stochasticpropagationoutput {
     exports org.openmarkov.stochasticPropagationOutput;
 	exports org.openmarkov.stochasticPropagationOutput.localize;
 	
-	provides org.openmarkov.gui.localize.spi.LocalizeResourcesProvider with org.openmarkov.stochasticPropagationOutput.localize.StochasticPropagationOutputResourceBundleProvider;
+	provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.stochasticPropagationOutput.localize.StochasticPropagationOutputResourceBundleProvider;
 	
 	/*
 	 * requires org.openmarkov.core; requires org.openmarkov.gui; requires
