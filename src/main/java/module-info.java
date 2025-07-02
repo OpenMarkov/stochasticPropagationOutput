@@ -1,4 +1,4 @@
-module org.openmarkov.stochasticpropagationoutput {
+open module org.openmarkov.stochasticpropagationoutput {
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;
 	requires org.apache.logging.log4j;
