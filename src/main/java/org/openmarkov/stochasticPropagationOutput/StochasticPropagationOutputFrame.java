@@ -229,7 +229,10 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         try {
             sampleSize = Integer.parseInt(sampleSizeNumber.getText());
             if (sampleSize < 0) {
-                throw new NumberFormatException(); //
+                LocalizedException WrongSamplesException =
+                        new LocalizedException(new OpenMarkovException("Exception.WrongSamples"), this);
+                WrongSamplesException.showException();
+                return;
             }
             algorithm.setSampleSize(sampleSize);
             

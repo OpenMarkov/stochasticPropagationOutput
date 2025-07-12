@@ -17,6 +17,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
+import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
@@ -58,7 +59,7 @@ class XlsxWrite implements Runnable {
 
 
     private StochasticPropagationOutputFrame dialog;
-    private StochasticPropagation algorithm;
+    private @NotNull StochasticPropagation algorithm;
     private HashMap<Variable, TablePotential> exactPosteriorValues;
     private String fileName;
 
@@ -72,7 +73,7 @@ class XlsxWrite implements Runnable {
      * @param exactPosteriorValues the posteriorValues of an exact algorithm to compare.
      * @param fileName the name of the output file.
      */
-    XlsxWrite(StochasticPropagationOutputFrame dialog, StochasticPropagation algorithm,
+    XlsxWrite(StochasticPropagationOutputFrame dialog, @NotNull StochasticPropagation algorithm,
               HashMap<Variable, TablePotential> exactPosteriorValues, String fileName) {
 
         this.logger = LogManager.getLogger(XlsxWrite.class.getName());
@@ -107,14 +108,8 @@ class XlsxWrite implements Runnable {
         HashMap<Variable, TablePotential> results = algorithm.getLastPosteriorValues();
 
         // Samples
-        double[][] sampleStorage;
-        try {
-            sampleStorage = algorithm.getSamples();
-            if (sampleStorage.length == 0) { // Case of empty database
-                throw new NullPointerException();
-            }
-
-        } catch (NullPointerException e) { // Case of empty database and no database
+        double[][] sampleStorage = algorithm.getSamples();
+        if (sampleStorage.length == 0) { // Case of empty database
             logger.error("No samples found to write");
             LocalizedException NoDatabaseException =
                     new LocalizedException(new OpenMarkovException("Exception.NoDatabase"), this.dialog);
