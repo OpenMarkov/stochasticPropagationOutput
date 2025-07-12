@@ -5,14 +5,13 @@ import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.LocalizedException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.stochasticPropagationOutput.localize.Nls;
 
 import javax.swing.*;
 
 public class StochasticPropagationOutputPlugin implements ToolPlugin {
     
     @Override public @NotNull String menuOptionText() {
-        return Nls.stochasticPropagationOutput.StochasticPropagationOutput.Label.stringify();
+        return StringDatabase.getUniqueInstance().getString("stochasticPropagationOutput", "StochasticPropagationOutput.Label");
     }
     
     @Override public void showDialog(@Nullable JFrame parent) {
