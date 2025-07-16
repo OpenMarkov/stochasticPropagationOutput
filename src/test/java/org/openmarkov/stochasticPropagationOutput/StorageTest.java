@@ -33,7 +33,7 @@ public class StorageTest {
      * Create a dummy dialog to anchor the xlsx writer.
      */
     @BeforeEach
-    public void setUp() throws NodeNotFoundException {
+    public void setUp() {
         maxError = 2E-2;
         probNet = ExampleNets.bigNet();
     }
@@ -58,12 +58,11 @@ public class StorageTest {
      *
      * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
      * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
-     * @throws InvalidStateException when the state from the evidence is wrong.
      */
     @Tag(TestSpeed.SLOW)
     @Test
     public void testGetDataToPrint()
-            throws 	InvalidStateException, IncompatibleEvidenceException, NotEvaluableNetworkException {
+            throws IncompatibleEvidenceException, NotEvaluableNetworkException {
 
         AlgorithmName algorithmName;
         for (int i = 0; i < 2; i++) {
