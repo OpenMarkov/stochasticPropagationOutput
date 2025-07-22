@@ -95,7 +95,7 @@ class XlsxWrite implements Runnable {
      *   creation will be done while the user chooses the save destination.
      * - A limit on printed samples could be suggested in the GUI
      */
-    public void run() {
+    @Override public void run() {
 
         long startTime = System.nanoTime();
 
