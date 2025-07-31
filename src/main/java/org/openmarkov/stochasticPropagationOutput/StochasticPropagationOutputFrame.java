@@ -8,10 +8,7 @@
 package org.openmarkov.stochasticPropagationOutput;
 
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.OpenMarkovException;
-import org.openmarkov.core.localize.LocalizedException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -19,6 +16,8 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.configuration.OpenMarkovPreferences;
+import org.openmarkov.gui.dialog.ExceptionDialog;
+import org.openmarkov.gui.exception.NoNetOpenedException;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.NetworkPanel;
 import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation;
@@ -33,6 +32,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.util.Arrays;
 import java.util.HashMap;
 
 /**
@@ -150,18 +150,18 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         this.pack();  // Sizes window to preferred size of contents.
     }
     
-    public LocalizedException boundError() {
+    public OpenMarkovException boundError() {
         // Stop if there is no net opened yet
         if (probNet == null) {
-            return new LocalizedException(new OpenMarkovException("Exception.NoNet"), this);
+            return new NoNetOpenedException();
         }
         // Stop if other than bayesian net
         if (!(probNet.getNetworkType() instanceof BayesianNetworkType)) {
-            return new LocalizedException(new OpenMarkovException("Exception.InvalidNetType"), this);
+            new InvalidNetworkTypeException.NotAllowedType(probNet, Arrays.asList(BayesianNetworkType.getUniqueInstance()));
         }
         // Stop if no nodes in the net
         if (probNet.getNumNodes() == 0) {
-            return new LocalizedException(new OpenMarkovException("Exception.EmptyNet"), this);
+            return new NetworkHasNoNodesException(probNet);
         }
         return null;
     }
@@ -183,26 +183,14 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             } else if (algorithmName.equals(stringDatabase.getString("Algorithms.LogicSampling"))) {
                 algorithm = new LogicSampling(probNet);
             } else { // Never happens
-                LocalizedException NoAlgorithmException =
-                        new LocalizedException(new OpenMarkovException("Exception.NoAlgorithm"), this);
-                NoAlgorithmException.showException();
-                return;
+                throw new UnreacheableException("The algorithm you have selected is not implemented");
             }
             exactAlgorithm = new HuginPropagation(probNet);
             
-        } catch (NotEvaluableNetworkException e) {
-            LocalizedException InvalidNetException =
-                    new LocalizedException(new OpenMarkovException("Exception.InvalidNet"), this);
-            InvalidNetException.showException();
-            return;
-        } catch (NullPointerException e) { // Node without potential
-            // The e.getMessage retrieves the variable without potential
-            LocalizedException NodeWithoutPotentialException =
-                    new LocalizedException(new OpenMarkovException("Exception.NodeWithoutPotential", e.getMessage()), this);
-            NodeWithoutPotentialException.showException();
+        } catch (NotEvaluableNetworkException.NotApplicableNetwork|NotEvaluableNetworkException.UnsatisfiedContraints e) {
+            ExceptionDialog.show("Stochastic propagation can't be applied to this net: ", e);
             return;
         }
-        
         // Prepare the exact algorithm
         exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
         exactAlgorithm.compilePriorPotentials();
@@ -217,9 +205,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         try {
             exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
         } catch (IncompatibleEvidenceException e) {
-            LocalizedException prePostEvidenceConflictException =
-                    new LocalizedException(new OpenMarkovException("Exception.PrePostEvidenceConflict"), this);
-            prePostEvidenceConflictException.showException();
+            ExceptionDialog.show("Evidence set in the edition mode clashes with evidence set in the inference mode: ", e);
             return;
         }
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
@@ -227,19 +213,10 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         // Set the sample size from the GUI text field into the stochastic algorithm
         int sampleSize;
         try {
-            sampleSize = Integer.parseInt(sampleSizeNumber.getText());
-            if (sampleSize < 0) {
-                LocalizedException WrongSamplesException =
-                        new LocalizedException(new OpenMarkovException("Exception.WrongSamples"), this);
-                WrongSamplesException.showException();
-                return;
-            }
+            sampleSize = Integer.parseUnsignedInt(sampleSizeNumber.getText());
             algorithm.setSampleSize(sampleSize);
-            
         } catch (NumberFormatException e) {
-            LocalizedException WrongSamplesException =
-                    new LocalizedException(new OpenMarkovException("Exception.WrongSamples"), this);
-            WrongSamplesException.showException();
+            ExceptionDialog.show(e);
             return;
         }
         
@@ -251,12 +228,9 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         try {
             algorithm.getPosteriorValues();
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
-        } catch (IncompatibleEvidenceException e) {
-            LocalizedException InvalidEvidenceException =
-                    new LocalizedException(new OpenMarkovException("Exception.InvalidEvidence"), this);
-            InvalidEvidenceException.showException();
-            // This error only happens when a normalization fails (either every value in a potential is 0 or every
-            // sample has been weighted 0.
+        } catch (@SuppressWarnings("OverlyBroadCatchBlock")
+        IncompatibleEvidenceException | CannotNormalizeNullVectorException e) {
+            ExceptionDialog.show(e);
             return;
         }
         

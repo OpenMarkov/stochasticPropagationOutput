@@ -18,12 +18,12 @@ import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
 import org.jetbrains.annotations.NotNull;
-import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.localize.LocalizedException;
+import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
+import org.openmarkov.stochasticPropagationOutput.exception.EmptyDatabase;
 
 import javax.swing.*;
 import java.awt.*;
@@ -110,10 +110,7 @@ class XlsxWrite implements Runnable {
         // Samples
         double[][] sampleStorage = algorithm.getSamples();
         if (sampleStorage.length == 0) { // Case of empty database
-            logger.error("No samples found to write");
-            LocalizedException NoDatabaseException =
-                    new LocalizedException(new OpenMarkovException("Exception.NoDatabase"), this.dialog);
-            NoDatabaseException.showException();
+            ExceptionDialog.show(new EmptyDatabase(algorithm));
             return;
         }
 
@@ -522,10 +519,7 @@ class XlsxWrite implements Runnable {
             // remember to close
             outputStream.close();
         } catch (IOException e) {
-            e.printStackTrace();
-            LocalizedException OutputException =
-                    new LocalizedException(new OpenMarkovException("Exception.Output"), this.dialog);
-            OutputException.showException();
+            ExceptionDialog.show("Could not export results: ", e);
         }
 
         // Time measuring for this phase

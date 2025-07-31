@@ -2,8 +2,9 @@ package org.openmarkov.stochasticPropagationOutput;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.localize.LocalizedException;
+import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 
 import javax.swing.*;
@@ -16,11 +17,11 @@ public class StochasticPropagationOutputPlugin implements ToolPlugin {
     
     @Override public void showDialog(@Nullable JFrame parent) {
         StochasticPropagationOutputFrame frame = new StochasticPropagationOutputFrame(parent);
-        LocalizedException error = frame.boundError();
+        OpenMarkovException error = frame.boundError();
         if (error == null){
             frame.setVisible(true);
         }else{
-            error.showException();
+            ExceptionDialog.show(error);
         }
     }
 }
