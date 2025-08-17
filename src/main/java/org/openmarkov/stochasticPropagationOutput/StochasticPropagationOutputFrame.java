@@ -299,7 +299,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             
             do {
                 lastPointPosition = restOfName.indexOf(".");
-                restOfName = restOfName.substring(lastPointPosition + 1, restOfName.length());
+                restOfName = restOfName.substring(lastPointPosition + 1);
             } while (restOfName.contains("."));
             
             if (restOfName.length() <= 4 && restOfName.length() > 0) {

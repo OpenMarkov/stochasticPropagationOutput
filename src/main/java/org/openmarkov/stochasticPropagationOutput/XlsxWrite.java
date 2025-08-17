@@ -23,7 +23,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
-import org.openmarkov.stochasticPropagationOutput.exception.EmptyDatabase;
+import org.openmarkov.stochasticPropagationOutput.exception.EmptyDatabaseException;
 
 import javax.swing.*;
 import java.awt.*;
@@ -110,7 +110,7 @@ class XlsxWrite implements Runnable {
         // Samples
         double[][] sampleStorage = algorithm.getSamples();
         if (sampleStorage.length == 0) { // Case of empty database
-            ExceptionDialog.show(new EmptyDatabase(algorithm));
+            ExceptionDialog.show(new EmptyDatabaseException(algorithm));
             return;
         }
 

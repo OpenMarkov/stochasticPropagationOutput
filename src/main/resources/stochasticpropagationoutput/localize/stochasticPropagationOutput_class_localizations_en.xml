@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ClassLocalizations>
-    <Localization class="org.openmarkov.stochasticPropagationOutput.exception.EmptyDatabase" value="There is no sample in database."/>
+    <Localization class="org.openmarkov.stochasticPropagationOutput.exception.EmptyDatabaseException" value="There is no sample in database."/>
 </ClassLocalizations>
