@@ -47,15 +47,15 @@ class XlsxWrite implements Runnable {
      **********/
 
     // Colors for the headers of variables
-    private final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
-    private final Color FINDING_NODE_COLOR = Color.GRAY;
+    private static final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
+    private static final Color FINDING_NODE_COLOR = Color.GRAY;
 
     // Colors for the table headers
-    private final Color HEADER_COLOR = new Color(251, 210, 153);
-    private final Color HEADER_COLOR_2 = new Color(255, 220, 180);
-
-    private final Color INCOMPATIBLE_SAMPLE = new Color(255, 120, 120);
-    private final Color COMPATIBLE_SAMPLE = new Color(120, 255, 120);
+    private static final Color HEADER_COLOR = new Color(251, 210, 153);
+    private static final Color HEADER_COLOR_2 = new Color(255, 220, 180);
+    
+    private static final Color INCOMPATIBLE_SAMPLE = new Color(255, 120, 120);
+    private static final Color COMPATIBLE_SAMPLE = new Color(120, 255, 120);
 
 
     private StochasticPropagationOutputFrame dialog;
@@ -360,7 +360,7 @@ class XlsxWrite implements Runnable {
         }
 
         // Empty row for clarity
-        if (evidenceVariables.size() > 0) {
+        if (!evidenceVariables.isEmpty()) {
             rowNum++ ;
         }
 
@@ -539,7 +539,7 @@ class XlsxWrite implements Runnable {
      * {variablePosition} and return how many samples have the state of index {stateIndex} inside
      * of it.
      */
-    private int getStateOccurrences(double[][] storage, int variablePosition, double stateIndex){
+    private static int getStateOccurrences(double[][] storage, int variablePosition, double stateIndex) {
 
         int sum = 0;
         for (double[] sample : storage) {

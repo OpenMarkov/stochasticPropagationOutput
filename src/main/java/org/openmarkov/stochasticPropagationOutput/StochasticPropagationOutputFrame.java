@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.configuration.OpenMarkovPreferences;
+import org.openmarkov.gui.configuration.OpenMarkovPreferencesKeys;
 import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.gui.exception.NoNetOpenedException;
 import org.openmarkov.gui.window.MainPanel;
@@ -88,7 +89,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         content.setBorder(padding);
         this.setContentPane(content);
         this.setLocation(300, 300);
-        this.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        this.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
         
         
         /*"********
@@ -157,7 +158,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         }
         // Stop if other than bayesian net
         if (!(probNet.getNetworkType() instanceof BayesianNetworkType)) {
-            new InvalidNetworkTypeException.NotAllowedType(probNet, Arrays.asList(BayesianNetworkType.getUniqueInstance()));
+            return new InvalidNetworkTypeException.NotAllowedType(probNet, Arrays.asList(BayesianNetworkType.getUniqueInstance()));
         }
         // Stop if no nodes in the net
         if (probNet.getNumNodes() == 0) {
@@ -176,18 +177,17 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         algorithmName = algorithmButton.getActionCommand();
         
         // Create the selected algorithms
-        StochasticPropagation algorithm;
+        StochasticPropagation algorithm = null;
         try {
             if (algorithmName.equals(stringDatabase.getString("Algorithms.LikelihoodWeighting"))) {
                 algorithm = new LikelihoodWeighting(probNet);
             } else if (algorithmName.equals(stringDatabase.getString("Algorithms.LogicSampling"))) {
                 algorithm = new LogicSampling(probNet);
-            } else { // Never happens
-                throw new UnreacheableException("The algorithm you have selected is not implemented");
             }
             exactAlgorithm = new HuginPropagation(probNet);
             
-        } catch (NotEvaluableNetworkException.NotApplicableNetwork|NotEvaluableNetworkException.UnsatisfiedContraints e) {
+        } catch (NotEvaluableNetworkException.NotApplicableNetwork |
+                 NotEvaluableNetworkException.UnsatisfiedContraints e) {
             ExceptionDialog.show("Stochastic propagation can't be applied to this net: ", e);
             return;
         }
@@ -239,7 +239,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         
         /* Save dialog */
         File lastDirectoryUsed = new File(OpenMarkovPreferences
-                                                  .get(OpenMarkovPreferences.LAST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
+                                                  .get(OpenMarkovPreferencesKeys.LAST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
         
         JFileChooser fileChooser = new JFileChooser(lastDirectoryUsed) { // Set starting directory
             // Modify the fileChooser class on creation to ask for overwrite confirmation
@@ -253,9 +253,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                         case JOptionPane.YES_OPTION:
                             super.approveSelection();
                             return;
-                        case JOptionPane.NO_OPTION:
-                            return;
-                        case JOptionPane.CLOSED_OPTION:
+                        case JOptionPane.NO_OPTION, JOptionPane.CLOSED_OPTION:
                             return;
                         case JOptionPane.CANCEL_OPTION:
                             cancelSelection();
@@ -290,26 +288,20 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     
     
     // Given a file name. Deletes the (4-1) characters after and last dot (usually the format)
-    private String formatCleaner(String name) {
-        
+    private static String formatCleaner(String name) {
         if (name.contains(".")) {
-            
             int lastPointPosition;
             String restOfName = name;
-            
             do {
-                lastPointPosition = restOfName.indexOf(".");
+                lastPointPosition = restOfName.indexOf('.');
                 restOfName = restOfName.substring(lastPointPosition + 1);
             } while (restOfName.contains("."));
             
-            if (restOfName.length() <= 4 && restOfName.length() > 0) {
-                return name.substring(0, name.length() - (restOfName.length() + 1)); // One for the point
-            } else {
-                return name;
+            if (restOfName.length() <= 4 && !restOfName.isEmpty()) {
+                name = name.substring(0, name.length() - (restOfName.length() + 1));
             }
-        } else {
-            return name;
         }
+        return name;
     }
     
     
