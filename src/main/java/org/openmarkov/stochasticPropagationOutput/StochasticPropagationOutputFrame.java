@@ -239,7 +239,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         
         /* Save dialog */
         File lastDirectoryUsed = new File(OpenMarkovPreferences
-                                                  .get(OpenMarkovPreferencesKeys.LAST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
+                                                  .get(OpenMarkovPreferencesKeys.LATEST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
         
         JFileChooser fileChooser = new JFileChooser(lastDirectoryUsed) { // Set starting directory
             // Modify the fileChooser class on creation to ask for overwrite confirmation
