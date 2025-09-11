@@ -151,7 +151,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         this.pack();  // Sizes window to preferred size of contents.
     }
     
-    public OpenMarkovException boundError() {
+    public Exception boundError() {
         // Stop if there is no net opened yet
         if (probNet == null) {
             return new NoNetOpenedException();
@@ -229,7 +229,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             algorithm.getPosteriorValues();
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
         } catch (@SuppressWarnings("OverlyBroadCatchBlock")
-        IncompatibleEvidenceException | CannotNormalizeNullVectorException e) {
+        IncompatibleEvidenceException | CannotNormalizePotentialException e) {
             ExceptionDialog.show(e);
             return;
         }
