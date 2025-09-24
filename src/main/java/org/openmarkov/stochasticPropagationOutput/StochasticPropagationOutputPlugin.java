@@ -3,7 +3,6 @@ package org.openmarkov.stochasticPropagationOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.StringDatabase;
-import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 
 import javax.swing.*;
@@ -15,13 +14,20 @@ public class StochasticPropagationOutputPlugin implements ToolPlugin {
                              .getString("stochasticPropagationOutput", "StochasticPropagationOutput.Label");
     }
     
-    @Override public void showDialog(@Nullable JFrame parent) {
+    @Override public @NotNull ToolPluginGroup pluginGroup() {
+        return ToolPluginGroup.EXPORT;
+    }
+    
+    @Override public int priorityInGroup() {
+        return 1;
+    }
+    
+    @Override public void showDialog(@Nullable JFrame parent) throws Exception {
         StochasticPropagationOutputFrame frame = new StochasticPropagationOutputFrame(parent);
         Exception error = frame.boundError();
-        if (error == null) {
-            frame.setVisible(true);
-        } else {
-            ExceptionDialog.show(error);
+        if (error != null) {
+            throw error;
         }
+        frame.setVisible(true);
     }
 }
