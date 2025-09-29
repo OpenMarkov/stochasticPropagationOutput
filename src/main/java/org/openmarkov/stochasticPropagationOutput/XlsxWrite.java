@@ -18,6 +18,7 @@ import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
 import org.jetbrains.annotations.NotNull;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -519,7 +520,7 @@ class XlsxWrite implements Runnable {
             // remember to close
             outputStream.close();
         } catch (IOException e) {
-            ExceptionDialog.show("Could not export results: ", e);
+            throw new UnrecoverableException(e);
         }
 
         // Time measuring for this phase

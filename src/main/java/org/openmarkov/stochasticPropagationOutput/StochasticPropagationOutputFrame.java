@@ -188,8 +188,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             
         } catch (NotEvaluableNetworkException.NotApplicableNetwork |
                  NotEvaluableNetworkException.UnsatisfiedContraints e) {
-            ExceptionDialog.show("Stochastic propagation can't be applied to this net: ", e);
-            return;
+            throw new UnrecoverableException(e);
         }
         // Prepare the exact algorithm
         exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
@@ -200,13 +199,13 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             algorithm.setPreResolutionEvidence(preResolutionEvidence);
         } catch (IncompatibleEvidenceException e) {
             // Do nothing since the implementation of this method for this object don't throw that
+            throw new UnreacheableException(e);
         }
         algorithm.setPostResolutionEvidence(postResolutionEvidence);
         try {
             exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
         } catch (IncompatibleEvidenceException e) {
-            ExceptionDialog.show("Evidence set in the edition mode clashes with evidence set in the inference mode: ", e);
-            return;
+            throw new UnrecoverableException(e);
         }
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
         
@@ -216,8 +215,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             sampleSize = Integer.parseUnsignedInt(sampleSizeNumber.getText());
             algorithm.setSampleSize(sampleSize);
         } catch (NumberFormatException e) {
-            ExceptionDialog.show(e);
-            return;
+            throw new UnrecoverableException(e);
         }
         
         // Set the stochastic algorithm to store the samples
@@ -230,8 +228,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
         } catch (@SuppressWarnings("OverlyBroadCatchBlock")
         IncompatibleEvidenceException | CannotNormalizePotentialException e) {
-            ExceptionDialog.show(e);
-            return;
+            throw new UnrecoverableException(e);
         }
         
         // Name for the spreadsheet created.
