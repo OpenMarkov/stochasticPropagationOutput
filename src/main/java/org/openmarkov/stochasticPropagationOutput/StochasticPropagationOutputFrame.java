@@ -171,14 +171,22 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     // and retrieves data from attributes of the dialog.
     @Override
     public void actionPerformed(ActionEvent actionEvent) {
-        
+        try {
+            onActionRequest();
+        } catch (NonProjectablePotentialException | IncompatibleEvidenceException | CannotNormalizePotentialException |
+                 NotEvaluableNetworkException.NotApplicableNetwork |
+                 NotEvaluableNetworkException.UnsatisfiedContraints e) {
+            throw new UnrecoverableException(e);
+        }
+    } // end of actionPerformed
+    
+    private void onActionRequest() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         ButtonModel algorithmButton = algorithms.getSelection();
         ClusterPropagation exactAlgorithm;
         algorithmName = algorithmButton.getActionCommand();
         
         // Create the selected algorithms
         StochasticPropagation algorithm = null;
-        try {
             if (algorithmName.equals(stringDatabase.getString("Algorithms.LikelihoodWeighting"))) {
                 algorithm = new LikelihoodWeighting(probNet);
             } else if (algorithmName.equals(stringDatabase.getString("Algorithms.LogicSampling"))) {
@@ -186,27 +194,14 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             }
             exactAlgorithm = new HuginPropagation(probNet);
             
-        } catch (NotEvaluableNetworkException.NotApplicableNetwork |
-                 NotEvaluableNetworkException.UnsatisfiedContraints e) {
-            throw new UnrecoverableException(e);
-        }
         // Prepare the exact algorithm
         exactAlgorithm.setStorageLevel(ClusterPropagation.StorageLevel.MEDIUM);
         exactAlgorithm.compilePriorPotentials();
         
         // Set the evidence in the algorithms
-        try {
             algorithm.setPreResolutionEvidence(preResolutionEvidence);
-        } catch (IncompatibleEvidenceException e) {
-            // Do nothing since the implementation of this method for this object don't throw that
-            throw new UnreacheableException(e);
-        }
         algorithm.setPostResolutionEvidence(postResolutionEvidence);
-        try {
             exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
-        } catch (IncompatibleEvidenceException e) {
-            throw new UnrecoverableException(e);
-        }
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
         
         // Set the sample size from the GUI text field into the stochastic algorithm
@@ -223,13 +218,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         
         // Propagate
         HashMap<Variable, TablePotential> exactPosteriorValues;
-        try {
             algorithm.getPosteriorValues();
             exactPosteriorValues = exactAlgorithm.getPosteriorValues();
-        } catch (@SuppressWarnings("OverlyBroadCatchBlock")
-        IncompatibleEvidenceException | CannotNormalizePotentialException e) {
-            throw new UnrecoverableException(e);
-        }
         
         // Name for the spreadsheet created.
         String fileName;
@@ -274,14 +264,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             }
             dispose(); // Closes the dialog
         } else {
-            return; // If x button or cancel, close dialog and don't do anything more.
+            return;
         }
         // Write to xlsx
         Thread writingThread = new Thread(new XlsxWrite(this, algorithm, exactPosteriorValues, fileName));
         writingThread.start();
-        
-        
-    } // end of actionPerformed
+    }
     
     
     // Given a file name. Deletes the (4-1) characters after and last dot (usually the format)

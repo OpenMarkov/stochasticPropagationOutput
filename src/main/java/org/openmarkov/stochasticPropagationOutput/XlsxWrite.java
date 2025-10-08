@@ -235,7 +235,7 @@ class XlsxWrite implements Runnable {
         Row titlesRow = samples.createRow(0);
         titlesRow.createCell(0).setCellValue(dialog.stringDatabase.getString("ColumnTitles.SampleN"));
         for (int colNum = 1; colNum < sampledVariables.size() + 1; colNum++) { // Names of variables
-            titlesRow.createCell(colNum).setCellValue(sampledVariables.get(colNum - 1).toString());
+            titlesRow.createCell(colNum).setCellValue(sampledVariables.get(colNum - 1).getName());
         }
         titlesRow.createCell(sampledVariables.size() + 1).setCellValue(dialog.stringDatabase.
                 getString("ColumnTitles.Weight"));
@@ -373,7 +373,7 @@ class XlsxWrite implements Runnable {
                 Row namesRow = generalStats.createRow(rowNum);
                 // Write the name of the variable
                 Cell variableName = namesRow.createCell(0);
-                variableName.setCellValue(evidenceVariable.toString());
+                variableName.setCellValue(evidenceVariable.getName());
                 variableName.setCellStyle(findingNode); // The color marks it as a finding
 
                 // and then the names of their states
@@ -427,7 +427,7 @@ class XlsxWrite implements Runnable {
             Row namesRow = generalStats.createRow(rowNum);
             // Write the name of the variable
             Cell variableName = namesRow.createCell(0);
-            variableName.setCellValue(sampledVariables.get(variablePosition).toString());
+            variableName.setCellValue(sampledVariables.get(variablePosition).getName());
 
             // and then the names of its states
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {

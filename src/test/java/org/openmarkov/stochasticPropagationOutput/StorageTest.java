@@ -62,7 +62,7 @@ public class StorageTest {
     @Tag(TestSpeed.SLOW)
     @Test
     public void testGetDataToPrint()
-            throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 
         AlgorithmName algorithmName;
         for (int i = 0; i < 2; i++) {
@@ -187,8 +187,8 @@ public class StorageTest {
         // Nested class to compare variable's names and order them
         class VariableNameOrder implements Comparator<Variable> {
             @Override public int compare(Variable v1, Variable v2) {
-                String s1 = v1.toString().toLowerCase(); // Convert to lower case.
-                String s2 = v2.toString().toLowerCase();
+                String s1 = v1.getName().toLowerCase(); // Convert to lower case.
+                String s2 = v2.getName().toLowerCase();
                 return s1.compareTo(s2); // Compare lower-case Strings.
             }
         }
@@ -200,8 +200,8 @@ public class StorageTest {
 
         // Printing
         for (Map.Entry<Variable, TablePotential> node : orderedLwInferenceResult.entrySet()) {
-
-            String key = node.getKey().toString();
+            
+            String key = node.getKey().getName();
             String value = node.getValue().toString();
             System.out.println(key + " " + value);
 
