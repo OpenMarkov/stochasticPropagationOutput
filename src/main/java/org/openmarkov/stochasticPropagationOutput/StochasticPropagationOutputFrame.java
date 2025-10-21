@@ -175,12 +175,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             onActionRequest();
         } catch (NonProjectablePotentialException | IncompatibleEvidenceException | CannotNormalizePotentialException |
                  NotEvaluableNetworkException.NotApplicableNetwork |
-                 NotEvaluableNetworkException.UnsatisfiedContraints e) {
+                 NotEvaluableNetworkException.UnsatisfiedContraints | ConstraintViolatedException e) {
             throw new UnrecoverableException(e);
         }
     } // end of actionPerformed
     
-    private void onActionRequest() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    private void onActionRequest() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
         ButtonModel algorithmButton = algorithms.getSelection();
         ClusterPropagation exactAlgorithm;
         algorithmName = algorithmButton.getActionCommand();
