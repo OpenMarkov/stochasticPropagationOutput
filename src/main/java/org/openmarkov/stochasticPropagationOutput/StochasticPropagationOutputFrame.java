@@ -15,9 +15,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.gui.configuration.OpenMarkovPreferences;
-import org.openmarkov.gui.configuration.OpenMarkovPreferencesKeys;
-import org.openmarkov.gui.dialog.ExceptionDialog;
+import org.openmarkov.gui.configuration.OpenMarkovLocalPreferences;
 import org.openmarkov.gui.exception.NoNetOpenedException;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.NetworkPanel;
@@ -225,9 +223,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         String fileName;
         
         /* Save dialog */
-        File lastDirectoryUsed = new File(OpenMarkovPreferences
-                                                  .get(OpenMarkovPreferencesKeys.LATEST_OPEN_DIRECTORY, OpenMarkovPreferences.OPENMARKOV_DIRECTORIES, "."));
         
+        File lastDirectoryUsed = OpenMarkovLocalPreferences.LATEST_OPEN_DIRECTORY.get();
         JFileChooser fileChooser = new JFileChooser(lastDirectoryUsed) { // Set starting directory
             // Modify the fileChooser class on creation to ask for overwrite confirmation
             @Override
