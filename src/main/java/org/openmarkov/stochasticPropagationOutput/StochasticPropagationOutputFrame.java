@@ -15,7 +15,8 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.gui.configuration.OpenMarkovLocalPreferences;
+import org.openmarkov.gui.configuration.LocalPreferences;
+import org.openmarkov.gui.dialog.io.OMFileChooser;
 import org.openmarkov.gui.exception.NoNetOpenedException;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.NetworkPanel;
@@ -224,9 +225,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         
         /* Save dialog */
         
-        File lastDirectoryUsed = OpenMarkovLocalPreferences.LATEST_OPEN_DIRECTORY.get();
-        JFileChooser fileChooser = new JFileChooser(lastDirectoryUsed) { // Set starting directory
-            // Modify the fileChooser class on creation to ask for overwrite confirmation
+        OMFileChooser omFileChooser = new OMFileChooser() { // Set starting directory
+            // Modify the omFileChooser class on creation to ask for overwrite confirmation
             @Override
             public void approveSelection() {
                 File f = getSelectedFile();
@@ -247,15 +247,16 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
                 super.approveSelection();
             }
         };
+        omFileChooser.setCurrentDirectory(LocalPreferences.LATEST_OPEN_DIRECTORY.get());
         
         // Choose where to save the file
         
-        fileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " - "
+        omFileChooser.setSelectedFile(new File(formatCleaner(probNet.getName()) + " - "
                                                      + algorithmName + ".xlsx"));
-        fileChooser.setDialogTitle(stringDatabase.getString("SaveDialog.Title"));
-        int optionChosen = fileChooser.showSaveDialog(this);
+        omFileChooser.setDialogTitle(stringDatabase.getString("SaveDialog.Title"));
+        int optionChosen = omFileChooser.showSaveDialog(this);
         if (optionChosen == JFileChooser.APPROVE_OPTION) {
-            fileName = fileChooser.getSelectedFile().getAbsolutePath();
+            fileName = omFileChooser.getSelectedFile().getAbsolutePath();
             if (!fileName.endsWith(".xlsx")) {
                 fileName += ".xlsx";
             }
