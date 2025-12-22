@@ -11,7 +11,7 @@ public class StochasticPropagationOutputPlugin implements ToolPlugin {
     
     @Override public @NotNull String menuOptionText() {
         return StringDatabase.getUniqueInstance()
-                             .getString("stochasticPropagationOutput", "StochasticPropagationOutput.Label");
+                             .getString("stochasticPropagationOutput", "StochasticPropagationOutput");
     }
     
     @Override public @NotNull ToolPluginGroup pluginGroup() {

@@ -7,8 +7,6 @@
 
 package org.openmarkov.stochasticPropagationOutput;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
@@ -19,6 +17,7 @@ import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 import org.apache.poi.xssf.usermodel.*;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -40,9 +39,7 @@ import java.util.List;
  * @author iagoparis - spring 2018
  */
 class XlsxWrite implements Runnable {
-
-    protected Logger logger; // The log
-
+    
     /*"********
      * Colors *
      **********/
@@ -76,8 +73,6 @@ class XlsxWrite implements Runnable {
      */
     XlsxWrite(StochasticPropagationOutputFrame dialog, @NotNull StochasticPropagation algorithm,
               HashMap<Variable, TablePotential> exactPosteriorValues, String fileName) {
-
-        this.logger = LogManager.getLogger(XlsxWrite.class.getName());
         this.dialog = dialog;
         this.algorithm = algorithm;
         this.exactPosteriorValues = exactPosteriorValues;
@@ -132,7 +127,7 @@ class XlsxWrite implements Runnable {
 
         // Time measuring for this phase
         long elapsedMS = (System.nanoTime() - startTime) / 1000000;
-        logger.info("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
+        OpenMarkovLogger.LOGGER.info("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("Data obtained from the algorithm: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"***********************
@@ -223,7 +218,7 @@ class XlsxWrite implements Runnable {
 
         // Time measuring for this phase
         elapsedMS = (System.nanoTime() - startTime)/1000000;
-        logger.info("Workbook styles created: " + Long.toString(elapsedMS) + " ms elapsed");
+        OpenMarkovLogger.LOGGER.info("Workbook styles created: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("Workbook styles created: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"******************
@@ -252,7 +247,7 @@ class XlsxWrite implements Runnable {
         }
 
         elapsedMS = (System.nanoTime() - startTime)/1000000;
-        logger.info("Header of samples sheet: " + Long.toString(elapsedMS) + " ms elapsed");
+        OpenMarkovLogger.LOGGER.info("Header of samples sheet: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("Header of samples sheet: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /* Sample's rows */
@@ -277,7 +272,7 @@ class XlsxWrite implements Runnable {
 
 
         elapsedMS = (System.nanoTime() - startTime)/1000000;
-        logger.info("Sample rows created: " + Long.toString(elapsedMS) + " ms elapsed");
+        OpenMarkovLogger.LOGGER.info("Sample rows created: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("Sample rows created: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"************************
@@ -508,7 +503,7 @@ class XlsxWrite implements Runnable {
 
         // Time measuring for this phase
         elapsedMS = (System.nanoTime() - startTime)/1000000;
-        logger.info("General stats added: " + Long.toString(elapsedMS) + " ms elapsed");
+        OpenMarkovLogger.LOGGER.info("General stats added: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("General stats added: " + Long.toString(elapsedMS) + " ms elapsed");
 
         /*"*****************
@@ -525,11 +520,11 @@ class XlsxWrite implements Runnable {
 
         // Time measuring for this phase
         elapsedMS = (System.nanoTime() - startTime)/1000000;
-        logger.info("Writing done: " + Long.toString(elapsedMS) + " ms elapsed");
+        OpenMarkovLogger.LOGGER.info("Writing done: " + Long.toString(elapsedMS) + " ms elapsed");
         System.out.println("Writing done: " + Long.toString(elapsedMS) + " ms elapsed");
 
         String conclusion = dialog.stringDatabase.getString("Conclusion") + "\n" + fileName;
-        logger.info(conclusion);
+        OpenMarkovLogger.LOGGER.info(conclusion);
         System.out.println(conclusion);
         JOptionPane.showMessageDialog(dialog, conclusion,
                 dialog.stringDatabase.getString("ConclusionTitle"), JOptionPane.DEFAULT_OPTION);

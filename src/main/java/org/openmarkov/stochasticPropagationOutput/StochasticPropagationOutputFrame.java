@@ -18,7 +18,7 @@ import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.configuration.LocalPreferences;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
 import org.openmarkov.gui.exception.NoNetOpenedException;
-import org.openmarkov.gui.window.MainPanel;
+import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.NetworkPanel;
 import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation;
 import org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation;
@@ -68,7 +68,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         
         // Get data from the net
         
-        NetworkPanel networkPanel = MainPanel.getUniqueInstance()
+        NetworkPanel networkPanel = MainGUI.INSTANCE.mainPanel
                                              .getMainPanelListenerAssistant()
                                              .getCurrentNetworkPanel();
         if (networkPanel == null) {
