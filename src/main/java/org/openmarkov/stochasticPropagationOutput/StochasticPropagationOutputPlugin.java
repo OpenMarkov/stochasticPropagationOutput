@@ -1,19 +1,15 @@
 package org.openmarkov.stochasticPropagationOutput;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
+import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.MainPanel;
 
 import javax.swing.*;
 
 public class StochasticPropagationOutputPlugin implements ToolPlugin {
-    
-    @Override public @NotNull String menuOptionText() {
-        return StringDatabase.getUniqueInstance()
-                             .getString("stochasticPropagationOutput", "StochasticPropagationOutput");
-    }
     
     @Override public @NotNull ToolPluginGroup pluginGroup() {
         return ToolPluginGroup.EXPORT;
@@ -23,16 +19,23 @@ public class StochasticPropagationOutputPlugin implements ToolPlugin {
         return 1;
     }
     
-    @Override public boolean enabled() {
+    public boolean enabled() {
         return MainPanel.getCurrentProbNet() != null;
     }
     
-    @Override public void showDialog(@Nullable JFrame parent) throws Exception {
-        StochasticPropagationOutputFrame frame = new StochasticPropagationOutputFrame(parent);
-        Exception error = frame.boundError();
-        if (error != null) {
-            throw error;
-        }
-        frame.setVisible(true);
+    @Override public JMenuItem toMenuItem() {
+        return new JMenuItemBuilder(
+                StringDatabase.getUniqueInstance()
+                              .getString("stochasticPropagationOutput", "StochasticPropagationOutput"))
+                .enabled(MainPanel.getCurrentProbNet() != null)
+                .onClick(() -> {
+                    StochasticPropagationOutputFrame frame = new StochasticPropagationOutputFrame(MainGUI.INSTANCE.mainPanel.getMainFrame());
+                    Exception error = frame.boundError();
+                    if (error != null) {
+                        throw error;
+                    }
+                    frame.setVisible(true);
+                })
+                .build();
     }
 }
