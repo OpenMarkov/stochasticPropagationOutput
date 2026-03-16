@@ -87,8 +87,8 @@
         </PrePostEvidenceConflict>
         <!-- XlsxWriter class-->
         <NoDatabase>
-            <title value="No database found"/>
-            <message value="There is no database of samples."/>
+            <title value="No dataset found"/>
+            <message value="There is no dataset of samples."/>
         </NoDatabase>
         <Output>
             <title value="Output error"/>
