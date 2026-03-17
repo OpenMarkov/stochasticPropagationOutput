@@ -75,8 +75,8 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             return;
         }
         this.probNet = networkPanel.getProbNet();
-        this.preResolutionEvidence = networkPanel.getEditorPanel().getPreResolutionEvidence();
-        this.postResolutionEvidence = networkPanel.getEditorPanel().getCurrentEvidenceCase();
+        this.preResolutionEvidence = networkPanel.getEditorPanel().getEvidenceManager().getPreResolutionEvidence();
+        this.postResolutionEvidence = networkPanel.getEditorPanel().getEvidenceManager().getCurrentEvidenceCase();
         var boundsException = boundError();
         if (boundsException != null) {
             return;
