@@ -4,7 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.openmarkov.annotation_processing.localization_bindings.BindLocalizations;
 import org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
 
-@BindLocalizations(filePath = "stochasticpropagationoutput/localize/stochasticPropagationOutput_en.xml", fileIsDirectoryChild = true)
+//@BindLocalizations(filePath = "stochasticpropagationoutput/localize/stochasticPropagationOutput_en.xml", fileIsDirectoryChild = true)
 public class StochasticPropagationOutputResourceBundleProvider implements LocalizeResourcesProvider {
     
     @Override
