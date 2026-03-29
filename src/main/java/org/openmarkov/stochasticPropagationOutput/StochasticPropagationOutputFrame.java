@@ -150,6 +150,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         this.pack();  // Sizes window to preferred size of contents.
     }
     
+    /**
+     * Checks whether the current network state is valid for stochastic propagation output.
+     * Validates that a network is open, is a Bayesian network, and has nodes.
+     *
+     * @return an exception describing the problem, or {@code null} if no error
+     */
     public Exception boundError() {
         // Stop if there is no net opened yet
         if (probNet == null) {
