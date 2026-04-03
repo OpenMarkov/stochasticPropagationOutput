@@ -56,10 +56,10 @@ class XlsxWrite implements Runnable {
     private static final Color COMPATIBLE_SAMPLE = new Color(120, 255, 120);
 
 
-    private StochasticPropagationOutputFrame dialog;
-    private @NotNull StochasticPropagation algorithm;
-    private HashMap<Variable, TablePotential> exactPosteriorValues;
-    private String fileName;
+    private final StochasticPropagationOutputFrame dialog;
+    private final @NotNull StochasticPropagation algorithm;
+    private final HashMap<Variable, TablePotential> exactPosteriorValues;
+    private final String fileName;
 
 
     /**
