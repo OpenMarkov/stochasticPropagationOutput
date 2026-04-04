@@ -1,7 +1,6 @@
 package org.openmarkov.stochasticPropagationOutput.localize;
 
 import org.jetbrains.annotations.NotNull;
-import org.openmarkov.annotation_processing.localization_bindings.BindLocalizations;
 import org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
 
 /**

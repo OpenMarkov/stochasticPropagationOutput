@@ -42,7 +42,7 @@ import java.util.HashMap;
  */
 public class StochasticPropagationOutputFrame extends JDialog implements ActionListener {
     
-    private int DEFAULT_SAMPLES = 10000;
+    private final int DEFAULT_SAMPLES = 10000;
     protected ProbNet probNet;
     private EvidenceCase preResolutionEvidence;
     private EvidenceCase postResolutionEvidence;
@@ -55,7 +55,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     /**
      * Localized stringDatabase
      */
-    StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
+    final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
      * The constructor creates the dialog's window.
