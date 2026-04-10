@@ -125,7 +125,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         likelihoodWeighting.setSelected(true); // Likelihood weighting by default
         
         
-        // Sample text field
+        // Sample foreground field
         JPanel sampleSize = new JPanel();
         JLabel NumberOfSamples = new JLabel(stringDatabase.getString("Dialog.NSamples"));
         sampleSize.add(NumberOfSamples);
@@ -209,7 +209,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             exactAlgorithm.setPreResolutionEvidence(preResolutionEvidence);
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
         
-        // Set the sample size from the GUI text field into the stochastic algorithm
+        // Set the sample size from the GUI foreground field into the stochastic algorithm
         int sampleSize;
         try {
             sampleSize = Integer.parseUnsignedInt(sampleSizeNumber.getText());

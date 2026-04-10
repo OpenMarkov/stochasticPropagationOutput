@@ -21,6 +21,7 @@ import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.inference.algorithm.likelihoodWeighting.StochasticPropagation;
 import org.openmarkov.stochasticPropagationOutput.exception.EmptyCaseDatabaseException;
@@ -38,16 +39,12 @@ import java.util.List;
  *
  * @author iagoparis - spring 2018
  */
-class XlsxWrite implements Runnable {
+public class XlsxWrite implements Runnable {
     
     /*"********
      * Colors *
      **********/
-
-    // Colors for the headers of variables
-    private static final Color CHANCE_NODE_COLOR = new Color(251, 249, 153);
-    private static final Color FINDING_NODE_COLOR = Color.GRAY;
-
+    
     // Colors for the table headers
     private static final Color HEADER_COLOR = new Color(251, 210, 153);
     private static final Color HEADER_COLOR_2 = new Color(255, 220, 180);
@@ -182,8 +179,8 @@ class XlsxWrite implements Runnable {
 
         // Chance node
         XSSFCellStyle chanceNode = (XSSFCellStyle) workbook.createCellStyle();
-
-        chanceNode.setFillForegroundColor(new XSSFColor(CHANCE_NODE_COLOR, null));
+        
+        chanceNode.setFillForegroundColor(new XSSFColor(GUIColors.Network.ChanceNode.BACKGROUND.getUnthemedColor(), null));
         chanceNode.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         chanceNode.setFont(bigArial);
 
@@ -201,8 +198,8 @@ class XlsxWrite implements Runnable {
 
         // Node with finding
         XSSFCellStyle findingNode = (XSSFCellStyle) workbook.createCellStyle();
-
-        findingNode.setFillForegroundColor(new XSSFColor(FINDING_NODE_COLOR, null));
+        
+        findingNode.setFillForegroundColor(new XSSFColor(GUIColors.Network.ChanceNode.BACKGROUND_ON_PRE_RESOLUTION_FINDING.getUnthemedColor(), null));
         findingNode.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         findingNode.setFont(bigWhiteArial);
 
