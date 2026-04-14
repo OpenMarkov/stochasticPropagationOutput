@@ -62,7 +62,7 @@ public class StorageTest {
     @Tag(TestSpeed.SLOW)
     @Test
     public void testGetDataToPrint()
-            throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+            throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException, CannotNormalizePotentialException {
 
         AlgorithmName algorithmName;
         for (int i = 0; i < 2; i++) {
@@ -146,7 +146,7 @@ public class StorageTest {
      *
      * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
      */
-    private StochasticPropagation returnChosenAlgorithm(ProbNet net, AlgorithmName name) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    private StochasticPropagation returnChosenAlgorithm(ProbNet net, AlgorithmName name) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         switch (name) {
             case LIKELIHOOD_WEIGHTING:
                 return new LikelihoodWeighting(net);
